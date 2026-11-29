@@ -22,6 +22,19 @@ describe('find utils', () => {
   it('ganzes Wort', () => {
     expect(countMatches('cat category cat', 'cat', { ...base, wholeWord: true })).toBe(2)
   })
+  it('ganzes Wort mit Umlaut oder Akzent am Wortrand', () => {
+    const text = 'Wir gehen über die Brücke, ade Café. Überall Cafés.'
+    const ww = { ...base, wholeWord: true }
+    expect(countMatches(text, 'über', ww)).toBe(1)
+    expect(countMatches(text, 'Café', ww)).toBe(1)
+    expect(countMatches(text, 'Brücke', ww)).toBe(1)
+    // Teilwoerter bleiben ausgeschlossen ("Überall", "Cafés").
+    expect(countMatches('Überall überzeugt', 'über', ww)).toBe(0)
+    expect(countMatches('Cafés', 'Café', ww)).toBe(0)
+  })
+  it('ganzes Wort mit Regex-Alternative gilt fuer jede Alternative', () => {
+    expect(countMatches('ab xab abx b', 'a|b', { ...base, regex: true, wholeWord: true })).toBe(1)
+  })
   it('regex-modus', () => {
     expect(countMatches('a1 b2 c3', '\\d', { ...base, regex: true })).toBe(3)
   })

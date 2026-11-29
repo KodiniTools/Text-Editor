@@ -31,6 +31,82 @@ export function safeFileName(name: string): string {
   return clean || 'dokument'
 }
 
+/** Rechteck in px (relativ zu einem Bezugselement). */
+export interface PxRect {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+/** Klickbare Flaeche einer PDF-Seite in mm (Ursprung oben links). */
+export interface PdfLinkArea {
+  x: number
+  y: number
+  w: number
+  h: number
+  url: string
+}
+
+/** Im PDF nur absolute Ziele -- relative Pfade oder Anker fuehren dort ins Leere. */
+const PDF_LINK_URL = /^(?:https?:|mailto:|tel:)/i
+
+/**
+ * Rechnet die Link-Rechtecke einer Seite in PDF-Flaechen um. Die Seiten werden
+ * gerastert; damit Text- und Bild-Links trotzdem anklickbar bleiben, legt der
+ * Export ueber jede sichtbare Link-Flaeche eine PDF-Link-Annotation. Rechtecke
+ * werden auf den sichtbaren Inhaltsbereich (`clip`, in Seiten-px) beschnitten,
+ * damit Links aus dem Seitenueberhang keine unsichtbaren Flaechen erzeugen.
+ */
+export function pdfLinkAreas(
+  anchors: { href: string; rects: PxRect[] }[],
+  clip: PxRect,
+  mmPerPx: number,
+): PdfLinkArea[] {
+  const out: PdfLinkArea[] = []
+  for (const { href, rects } of anchors) {
+    const url = href.trim()
+    if (!PDF_LINK_URL.test(url)) continue
+    for (const r of rects) {
+      const left = Math.max(r.left, clip.left)
+      const top = Math.max(r.top, clip.top)
+      const right = Math.min(r.left + r.width, clip.left + clip.width)
+      const bottom = Math.min(r.top + r.height, clip.top + clip.height)
+      if (right - left < 1 || bottom - top < 1) continue
+      out.push({
+        x: left * mmPerPx,
+        y: top * mmPerPx,
+        w: (right - left) * mmPerPx,
+        h: (bottom - top) * mmPerPx,
+        url,
+      })
+    }
+  }
+  return out
+}
+
+/** Liest die Link-Rechtecke einer gebauten (eingehaengten) Seite aus dem DOM. */
+function collectPageLinks(page: HTMLElement, mmPerPx: number): PdfLinkArea[] {
+  const base = page.getBoundingClientRect()
+  const rel = (r: DOMRect): PxRect => ({
+    left: r.left - base.left,
+    top: r.top - base.top,
+    width: r.width,
+    height: r.height,
+  })
+  // Erstes Kind = Inhaltsfenster (siehe buildPages); ausserhalb ist nichts sichtbar.
+  const windowEl = page.firstElementChild as HTMLElement | null
+  const clip = windowEl
+    ? rel(windowEl.getBoundingClientRect())
+    : { left: 0, top: 0, width: base.width, height: base.height }
+  const anchors = Array.from(page.querySelectorAll<HTMLAnchorElement>('a[href]')).map((a) => ({
+    href: a.getAttribute('href') ?? '',
+    // Mehrzeilige Text-Links haben je Zeile ein Rechteck.
+    rects: Array.from(a.getClientRects()).map(rel),
+  }))
+  return pdfLinkAreas(anchors, clip, mmPerPx)
+}
+
 /** Ergebnis der PDF-Erzeugung: das Dokument als Blob plus Seitenzahl. */
 export interface PdfResult {
   blob: Blob
@@ -136,6 +212,9 @@ export async function renderPdf(opts: PdfExportOptions): Promise<PdfResult> {
         )
       }
       pdf.addImage(img, 'PNG', 0, 0, opts.widthMm, opts.heightMm)
+      for (const area of collectPageLinks(pages[i]!, opts.widthMm / widthPx)) {
+        pdf.link(area.x, area.y, area.w, area.h, { url: area.url })
+      }
     }
 
     return { blob: pdf.output('blob'), pages: pages.length }

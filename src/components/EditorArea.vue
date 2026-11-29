@@ -8,6 +8,7 @@ import { useEditorImages } from '@/composables/useEditorImages'
 import { useEditorFind } from '@/composables/useEditorFind'
 import { imageFileFromDataTransfer } from '@/utils/files'
 import { useI18n } from '@/i18n'
+import { useToast } from '@/composables/useToast'
 import { UiButton } from '@/components/ui'
 
 // Der Editor bündelt vier klar getrennte Belange in eigenen Composables:
@@ -18,6 +19,7 @@ import { UiButton } from '@/components/ui'
 // Diese Komponente verdrahtet die Teile und stellt die öffentliche API bereit.
 const store = useEditorStore()
 const { t } = useI18n()
+const { showToast } = useToast()
 
 const props = withDefaults(
   defineProps<{
@@ -79,7 +81,9 @@ function onPaste(e: ClipboardEvent): void {
   const file = imageFileFromDataTransfer(e.clipboardData)
   if (file) {
     e.preventDefault()
-    void images.insertImageFile(file)
+    void images.insertImageFile(file).then((ok) => {
+      if (!ok) showToast(t.value.toast.imageFailed, { type: 'error' })
+    })
     return
   }
   richPaste(e)

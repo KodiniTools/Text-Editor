@@ -204,6 +204,16 @@ export function contentToHtml(raw: string): string {
   return isHtmlContent(raw) ? sanitizeHtml(raw) : plainToHtml(raw)
 }
 
+/**
+ * Inhalt einer geoeffneten Text-/Markdown-Datei: steht darin Markup (etwa
+ * `<br>` in Markdown), wird es als Quelltext uebernommen, damit die Tags
+ * sichtbar bleiben; reiner Text bleibt unveraendert (wie bei der Uebernahme
+ * aus anderen KodiniTools, siehe utils/handoff.ts).
+ */
+export function textFileContent(raw: string): string {
+  return isHtmlContent(raw) ? htmlFileToSource(raw) : raw
+}
+
 /** Liefert immer reinen Text -- fuer Statistik, .txt/.md, Kopieren, Suchen. */
 export function contentToPlain(raw: string): string {
   return isHtmlContent(raw) ? htmlToPlain(sanitizeHtml(raw)) : raw

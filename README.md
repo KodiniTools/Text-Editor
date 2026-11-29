@@ -27,7 +27,9 @@ anpassen); fehlt die Datei, wird der Bildbereich ausgeblendet.
 
 ## Funktionen
 
-- **Mehrere Dokumente** als Tabs (anlegen, umbenennen per Doppelklick, schliessen), Auto-Save im `localStorage`
+- **Mehrere Dokumente** als Tabs (anlegen, umbenennen per Doppelklick, schliessen -- einige Sekunden lang mit
+  `Rueckgaengig` im Hinweis), Auto-Save im `localStorage`; ist der Speicher voll oder gesperrt, erscheint ein
+  Hinweis (statt still Aenderungen zu verlieren)
 - **Undo/Redo** – eine gemeinsame Zeitachse fuer Inhalt UND Darstellung: Tippen wird gebuendelt,
   Transformationen sind je eine Stufe, und Aenderungen in der Format-Leiste (Schrift, Groesse,
   Zeilenabstand, Laufweite, Farbe, Ausrichtung, Umbruch) lassen sich genauso zuruecknehmen
@@ -65,7 +67,9 @@ anpassen); fehlt die Datei, wird der Bildbereich ausgeblendet.
   so, wie das PDF aussieht (gleicher Umbruch, gleiche Schrift)
 - **PDF-Export mit einem Klick** (`Speichern -> Als PDF`): erzeugt direkt eine `.pdf` im gewaehlten
   Seitenformat. Vorschau und Export nutzen dieselbe Render-Funktion, die Seiten werden gerastert
-  (`html2canvas` + `jsPDF`) – dadurch wird **jede** eigene Schrift pixelgenau uebernommen
+  (`html2canvas` + `jsPDF`) – dadurch wird **jede** eigene Schrift pixelgenau uebernommen. Text und Bild-Links
+  bleiben als PDF-Link-Flaechen anklickbar (nur absolute `http(s)`, `mailto`, `tel`); markierbar ist der Text
+  im gerasterten PDF nicht -- dafuer `Drucken -> Als PDF speichern`
 - **Drucken** (Knopf in der Werkzeugleiste bzw. `Strg/Cmd + P`) im gewaehlten Seitenformat
 - **Fokus-Modus** blendet alle Leisten aus
 - **Mobile / Touch** – die komplette Oberflaeche ist fuer Smartphones und Tablets angepasst:

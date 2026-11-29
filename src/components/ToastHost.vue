@@ -1,10 +1,20 @@
 <script setup lang="ts">
-import { useToast } from '@/composables/useToast'
+import { useToast, type Toast } from '@/composables/useToast'
 import { useI18n } from '@/i18n'
 import { UiToast } from '@/components/ui'
 
 const { toasts, dismiss, muteKey, pause, resume } = useToast()
 const { t } = useI18n()
+
+/** Eigene Aktion ausfuehren (und Meldung schliessen), sonst stummschalten. */
+function onAction(toast: Toast): void {
+  if (toast.action) {
+    toast.action.run()
+    dismiss(toast.id)
+  } else if (toast.key) {
+    muteKey(toast.key)
+  }
+}
 </script>
 
 <template>
@@ -20,9 +30,9 @@ const { t } = useI18n()
         class="pointer-events-auto"
         :message="toast.message"
         :type="toast.type"
-        :action-label="toast.key ? t.toast.dontShowAgain : undefined"
+        :action-label="toast.action?.label ?? (toast.key ? t.toast.dontShowAgain : undefined)"
         :dismiss-label="t.toast.dismiss"
-        @action="toast.key && muteKey(toast.key)"
+        @action="onAction(toast)"
         @dismiss="dismiss(toast.id)"
         @mouseenter="pause(toast.id)"
         @mouseleave="resume(toast.id)"

@@ -310,6 +310,12 @@ export const de = {
     previewBlocked: 'Vorschau blockiert -- bitte Popups für diese Seite erlauben',
     handoffOpened: (name: string): string => `Datei übernommen: ${name}`,
     handoffEmpty: 'Keine Datei zur Übernahme gefunden',
+    closedUndo: 'Rückgängig',
+    storageFull:
+      'Browser-Speicher voll -- neue Änderungen werden nicht mehr gesichert. Bitte „Speichern → Sicherung exportieren“ und Dokumente mit vielen Bildern schließen.',
+    storageBlocked:
+      'Browser-Speicher nicht verfügbar -- Dokumente gehen beim Schließen der Seite verloren. Bitte als Datei speichern.',
+    imageFailed: 'Bild konnte nicht gelesen werden -- bitte als PNG, JPEG, GIF oder WebP einfügen',
   },
   transformMenu: {
     hint: 'Wird auf Auswahl oder ganzen Text angewendet',
@@ -1042,6 +1048,12 @@ export const en: Messages = {
     previewBlocked: 'Preview blocked -- please allow pop-ups for this site',
     handoffOpened: (name: string): string => `File received: ${name}`,
     handoffEmpty: 'No file found to take over',
+    closedUndo: 'Undo',
+    storageFull:
+      'Browser storage full -- new changes are no longer saved. Please use “Save → Export backup” and close documents with many images.',
+    storageBlocked:
+      'Browser storage not available -- documents are lost when the page is closed. Please save them as a file.',
+    imageFailed: 'Could not read the image -- please insert PNG, JPEG, GIF or WebP',
   },
   transformMenu: {
     hint: 'Applies to selection or whole text',

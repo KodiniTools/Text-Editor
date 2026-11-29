@@ -10,7 +10,7 @@
  *
  * Gegenstueck im Playlist Generator: src/utils/textEditorHandoff.ts
  */
-import { htmlFileToSource, isHtmlContent } from './richText'
+import { textFileContent } from './richText'
 
 export const HANDOFF_STORAGE_KEY = 'kodinitools-texteditor-handoff-v1'
 export const HANDOFF_VERSION = 1
@@ -71,5 +71,5 @@ export function handoffDocumentName(doc: HandoffDocument): string {
  * Quelltext uebernommen, damit ihre Tags sichtbar bleiben; reiner Text 1:1.
  */
 export function handoffContent(doc: HandoffDocument): string {
-  return isHtmlContent(doc.content) ? htmlFileToSource(doc.content) : doc.content
+  return textFileContent(doc.content)
 }
