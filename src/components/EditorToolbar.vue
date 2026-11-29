@@ -15,7 +15,7 @@ import { htmlToMarkdown } from '@/utils/htmlToMarkdown'
 import { isHtmlFile, readFileAsText } from '@/utils/files'
 import { useSaveDialog } from '@/composables/useSaveDialog'
 import { writeSaveTarget, type SaveExt } from '@/utils/saveFile'
-import { htmlFileToSource } from '@/utils/richText'
+import { htmlFileToSource, textFileContent } from '@/utils/richText'
 
 const store = useEditorStore()
 const { t } = useI18n()
@@ -129,6 +129,7 @@ async function onImageChosen(e: Event): Promise<void> {
   if (!file || !props.editor) return
   const ok = await props.editor.insertImageFile(file)
   if (ok) showToast(t.value.toolbar.imageToast, { key: 'image' })
+  else showToast(t.value.toast.imageFailed, { type: 'error' })
 }
 
 /* ---------- Import ---------- */
@@ -145,8 +146,9 @@ function onFileChosen(e: Event): void {
     const name = file.name.replace(/\.[^.]+$/, '')
     const raw = String(reader.result ?? '')
     // HTML als QUELLTEXT oeffnen: das Markup bleibt als Text sichtbar und
-    // editierbar (kein Rendern). Andere Dateien wie bisher.
-    store.openDocument(name, html ? htmlFileToSource(raw) : raw)
+    // editierbar (kein Rendern). Text-/Markdown-Dateien ebenso, wenn sie Tags
+    // enthalten (sonst wuerden z. B. `<br>` oder `<b>` gerendert und verschwinden).
+    store.openDocument(name, html ? htmlFileToSource(raw) : textFileContent(raw))
     showToast(t.value.toast.opened(name), { key: 'open' })
   }
   reader.readAsText(file)
@@ -266,7 +268,7 @@ async function pasteFromClipboard(): Promise<void> {
           const ext = imageType.split('/')[1] || 'png'
           const file = new File([blob], `bild.${ext}`, { type: imageType })
           const ok = await editor.insertImageFile(file)
-          showToast(ok ? t.value.toolbar.imageToast : t.value.toast.pasteFailed, {
+          showToast(ok ? t.value.toolbar.imageToast : t.value.toast.imageFailed, {
             type: ok ? 'success' : 'error',
             key: 'paste',
           })

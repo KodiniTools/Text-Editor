@@ -12,7 +12,7 @@ import { renderPdf } from '@/utils/exportPdf'
 import { writeSaveTarget } from '@/utils/saveFile'
 import { useSaveDialog } from '@/composables/useSaveDialog'
 import { isBackupFile, isHtmlFile, isImageFile, isTextFile, readFileAsText } from '@/utils/files'
-import { htmlFileToSource } from '@/utils/richText'
+import { htmlFileToSource, textFileContent } from '@/utils/richText'
 import { handoffContent, handoffDocumentName, readHandoff } from '@/utils/handoff'
 import { loadFont, findFont } from '@/config/fonts'
 import { useToast } from '@/composables/useToast'
@@ -187,6 +187,7 @@ async function handleDroppedFiles(files: File[]): Promise<void> {
     if (isImageFile(file)) {
       const ok = await editorApi.value?.insertImageFile(file)
       if (ok) showToast(t.value.toolbar.imageToast, { key: 'image' })
+      else showToast(t.value.toast.imageFailed, { type: 'error' })
     } else if (isBackupFile(file)) {
       try {
         const n = store.importBackup(JSON.parse(await readFileAsText(file)))
@@ -202,7 +203,7 @@ async function handleDroppedFiles(files: File[]): Promise<void> {
       showToast(t.value.toast.opened(name), { key: 'open' })
     } else if (isTextFile(file)) {
       const name = file.name.replace(/\.[^.]+$/, '')
-      store.openDocument(name, await readFileAsText(file))
+      store.openDocument(name, textFileContent(await readFileAsText(file)))
       showToast(t.value.toast.opened(name), { key: 'open' })
     }
   }

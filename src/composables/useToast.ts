@@ -21,12 +21,20 @@ export interface Toast {
   key?: string
   /** Anzeigedauer in ms (0 = kein automatisches Ausblenden). */
   duration: number
+  /** Optionale Aktion (z. B. "Rueckgaengig"); hat Vorrang vor "Nicht mehr anzeigen". */
+  action?: ToastAction
+}
+
+export interface ToastAction {
+  label: string
+  run: () => void
 }
 
 export interface ToastOptions {
   type?: ToastType
   key?: string
   duration?: number
+  action?: ToastAction
 }
 
 const STORAGE_MUTED = 'kodini-editor-muted-toasts-v1'
@@ -95,10 +103,13 @@ function resume(id: number): void {
  * (Rueckgabe null). Sonst wird die Meldung ergaenzt und ihre ID zurueckgegeben.
  */
 function showToast(message: string, opts: ToastOptions = {}): number | null {
-  const { type = 'success', key, duration = DEFAULT_DURATION } = opts
+  const { type = 'success', key, duration = DEFAULT_DURATION, action } = opts
   if (key && muted.value.has(key)) return null
   const id = ++seq
-  toasts.value = [...toasts.value, { id, message, type, key, duration }]
+  toasts.value = [
+    ...toasts.value,
+    { id, message, type, key, duration, ...(action ? { action } : {}) },
+  ]
   arm(id, duration)
   return id
 }

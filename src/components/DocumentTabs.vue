@@ -8,9 +8,15 @@ const store = useEditorStore()
 const { t } = useI18n()
 const { showToast } = useToast()
 
+/** Schliessen loescht das Dokument -- deshalb ein paar Sekunden "Rueckgaengig". */
 function closeDocument(id: string): void {
-  store.closeDocument(id)
-  showToast(t.value.toast.closed, { type: 'info', key: 'close' })
+  const closed = store.closeDocument(id)
+  if (!closed) return
+  showToast(t.value.toast.closed, {
+    type: 'info',
+    duration: 8000,
+    action: { label: t.value.toast.closedUndo, run: () => store.restoreDocument(closed) },
+  })
 }
 const editingId = ref<string | null>(null)
 const editValue = ref('')

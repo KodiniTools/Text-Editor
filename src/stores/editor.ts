@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, reactive, ref, watch } from 'vue'
 import { DEFAULT_FONT_ID } from '@/config/fonts'
 import { messages } from '@/i18n'
+import { useToast } from '@/composables/useToast'
 import { MESSAGES } from '@/i18n/messages'
 import { contentToHtml, contentToPlain, sanitizeUrl } from '@/utils/richText'
 import {
@@ -267,6 +268,51 @@ function createDocument(name = messages().doc.untitled, content = ''): EditorDoc
   return { id: uid(), name, content, createdAt: now, updatedAt: now }
 }
 
+/** Fehlerart beim Schreiben in den localStorage. */
+export type StorageFailure = 'quota' | 'blocked'
+
+/** Voller Speicher? (Browser melden das unterschiedlich.) */
+export function isQuotaError(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null) return false
+  const e = err as { name?: unknown; code?: unknown }
+  return (
+    e.name === 'QuotaExceededError' ||
+    e.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+    e.code === 22 ||
+    e.code === 1014
+  )
+}
+
+/**
+ * Schreibt in den localStorage, ohne zu werfen. Liefert null bei Erfolg, sonst
+ * die Fehlerart -- voller Speicher (Bilder als data-URL!) oder gesperrter
+ * Speicher (z. B. blockierte Websitedaten).
+ */
+export function safeSetItem(key: string, value: string): StorageFailure | null {
+  try {
+    localStorage.setItem(key, value)
+    return null
+  } catch (err) {
+    return isQuotaError(err) ? 'quota' : 'blocked'
+  }
+}
+
+function safeGetItem(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+/** Ein geschlossenes Dokument samt Position -- fuer "Rueckgaengig". */
+export interface ClosedDocument {
+  doc: EditorDocument
+  index: number
+  /** Leeres Ersatzblatt, das beim Schliessen des letzten Dokuments entstand. */
+  placeholderId?: string
+}
+
 function loadDocs(): EditorDocument[] {
   try {
     const raw = localStorage.getItem(STORAGE_DOCS)
@@ -329,7 +375,7 @@ export const useEditorStore = defineStore('editor', () => {
   if (documents.value.length === 0) {
     documents.value.push(createDocument())
   }
-  const storedActive = localStorage.getItem(STORAGE_ACTIVE)
+  const storedActive = safeGetItem(STORAGE_ACTIVE)
   activeId.value =
     storedActive && documents.value.some((d) => d.id === storedActive)
       ? storedActive
@@ -657,19 +703,56 @@ export const useEditorStore = defineStore('editor', () => {
     if (doc) doc.name = name.trim() || doc.name
   }
 
-  function closeDocument(id: string): void {
+  /**
+   * Schliesst (loescht) ein Dokument. Liefert das entfernte Dokument samt
+   * Position, damit die Oberflaeche ein "Rueckgaengig" anbieten kann
+   * (restoreDocument). Die Undo-Historie des Dokuments geht dabei verloren.
+   */
+  function closeDocument(id: string): ClosedDocument | null {
     const idx = documents.value.findIndex((d) => d.id === id)
-    if (idx === -1) return
-    documents.value.splice(idx, 1)
+    if (idx === -1) return null
+    flushPending()
+    const [removed] = documents.value.splice(idx, 1)
     history.delete(id)
     touch()
+    let placeholderId: string | undefined
     if (documents.value.length === 0) {
-      documents.value.push(createDocument())
+      const blank = createDocument()
+      documents.value.push(blank)
+      placeholderId = blank.id
     }
     if (activeId.value === id) {
       const fallback = documents.value[Math.max(0, idx - 1)]!
       activeId.value = fallback.id
     }
+    if (!removed) return null
+    return placeholderId
+      ? { doc: removed, index: idx, placeholderId }
+      : { doc: removed, index: idx }
+  }
+
+  /**
+   * Holt ein geschlossenes Dokument an seine alte Position zurueck und macht es
+   * aktiv. Ist es (z. B. durch eine Sicherung) schon wieder da, passiert nichts.
+   */
+  function restoreDocument(closed: ClosedDocument): void {
+    if (documents.value.some((d) => d.id === closed.doc.id)) return
+    flushPending()
+    // Wurde beim Schliessen des letzten Dokuments ein leeres Ersatzblatt angelegt
+    // und ist es noch unberuehrt, ersetzt das zurueckgeholte Dokument dieses Blatt.
+    // Andere (auch leere) Dokumente bleiben unangetastet.
+    const blankIdx = closed.placeholderId
+      ? documents.value.findIndex((d) => d.id === closed.placeholderId)
+      : -1
+    const blank = blankIdx === -1 ? undefined : documents.value[blankIdx]
+    if (blank && blank.content === '' && !blank.images?.length) {
+      documents.value.splice(blankIdx, 1)
+      history.delete(blank.id)
+      touch()
+    }
+    const index = Math.min(Math.max(0, closed.index), documents.value.length)
+    documents.value.splice(index, 0, closed.doc)
+    activeId.value = closed.doc.id
   }
 
   /* ---------- Settings ---------- */
@@ -785,15 +868,33 @@ export const useEditorStore = defineStore('editor', () => {
   }
 
   /* ---------- Persistenz ---------- */
+  /**
+   * Letzter Speicherfehler (null = zuletzt erfolgreich). Ein Hinweis erscheint
+   * nur beim Wechsel in einen Fehlerzustand, nicht bei jedem Tastendruck.
+   */
+  const storageFailure = ref<StorageFailure | null>(null)
+
+  function write(key: string, value: string): void {
+    const failure = safeSetItem(key, value)
+    if (failure === storageFailure.value) return
+    storageFailure.value = failure
+    if (!failure) return
+    const t = messages().toast
+    useToast().showToast(failure === 'quota' ? t.storageFull : t.storageBlocked, {
+      type: 'error',
+      duration: 0,
+    })
+  }
+
   watch(
     documents,
     (docs) => {
-      if (settings.autoSave) localStorage.setItem(STORAGE_DOCS, JSON.stringify(docs))
+      if (settings.autoSave) write(STORAGE_DOCS, JSON.stringify(docs))
     },
     { deep: true },
   )
-  watch(activeId, (id) => localStorage.setItem(STORAGE_ACTIVE, id))
-  watch(settings, (s) => localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(s)), { deep: true })
+  watch(activeId, (id) => write(STORAGE_ACTIVE, id))
+  watch(settings, (s) => write(STORAGE_SETTINGS, JSON.stringify(s)), { deep: true })
 
   /**
    * Schreibt den aktuellen Stand sofort in den localStorage. Wird gebraucht,
@@ -804,9 +905,9 @@ export const useEditorStore = defineStore('editor', () => {
    */
   function persistNow(): void {
     flushPending()
-    localStorage.setItem(STORAGE_DOCS, JSON.stringify(documents.value))
-    localStorage.setItem(STORAGE_ACTIVE, activeId.value)
-    localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings))
+    write(STORAGE_DOCS, JSON.stringify(documents.value))
+    write(STORAGE_ACTIVE, activeId.value)
+    write(STORAGE_SETTINGS, JSON.stringify(settings))
   }
 
   return {
@@ -838,6 +939,8 @@ export const useEditorStore = defineStore('editor', () => {
     switchDocument,
     renameDocument,
     closeDocument,
+    restoreDocument,
+    storageFailure,
     updateSettings,
     resetFormatting,
     exportBackup,
