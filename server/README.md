@@ -8,13 +8,13 @@ Kleiner Node-Server zwischen dem Texteditor und der Anthropic API. Der API-Key l
 
 `POST /texteditor/api/ai` mit JSON-Body:
 
-| Feld             | Typ                      | Bedeutung                                              |
-| ---------------- | ------------------------ | ------------------------------------------------------ |
-| `action`         | `"write"` / `"translate"` | Text schreiben/überarbeiten oder übersetzen            |
-| `text`           | string                   | Auswahl bzw. Dokument (bei `write` optional leer)      |
-| `instruction`    | string                   | nur `write`: Anweisung                                 |
-| `targetLanguage` | string                   | nur `translate`: Zielsprache                           |
-| `locale`         | `"de"` / `"en"`          | Sprache der Oberfläche                                 |
+| Feld             | Typ                       | Bedeutung                                         |
+| ---------------- | ------------------------- | ------------------------------------------------- |
+| `action`         | `"write"` / `"translate"` | Text schreiben/überarbeiten oder übersetzen       |
+| `text`           | string                    | Auswahl bzw. Dokument (bei `write` optional leer) |
+| `instruction`    | string                    | nur `write`: Anweisung                            |
+| `targetLanguage` | string                    | nur `translate`: Zielsprache                      |
+| `locale`         | `"de"` / `"en"`           | Sprache der Oberfläche                            |
 
 Antwort: `application/x-ndjson`, eine JSON-Zeile je Ereignis:
 
@@ -27,6 +27,23 @@ Antwort: `application/x-ndjson`, eine JSON-Zeile je Ereignis:
 Fehler vor dem ersten Textstück kommen als normaler JSON-Fehler mit HTTP-Status
 (400 ungültig, 403 Origin, 413 zu groß, 422 abgelehnt, 429 Rate-Limit, 5xx Upstream).
 `GET /texteditor/api/ai/health` liefert `{"ok":true,"model":"..."}`.
+
+## Private Installation nur für dich (empfohlen)
+
+Die KI-Version läuft als **zweite Kopie** unter `https://kodinitools.com/texteditor-ki/` mit
+nginx-Passwortschutz; die öffentliche Seite unter `/texteditor/` bleibt ohne KI.
+
+```bash
+# 1. Proxy wie unten einrichten, in /etc/kodini/ai-proxy.env zusätzlich:
+#    AI_PATH=/texteditor-ki/api/ai
+# 2. Passwort anlegen (Paket apache2-utils) und nginx-Block einbinden:
+sudo htpasswd -c /etc/nginx/.htpasswd-texteditor-ki kodini
+#    -> deploy/nginx-texteditor-ki.conf in den server-Block, dann: sudo nginx -t && sudo nginx -s reload
+# 3. Bauen und ausliefern (Ziel /var/www/kodinitools.com/texteditor-ki/):
+BASE_PATH=/texteditor-ki/ VITE_AI_ENABLED=true /opt/kodini-build/texteditor/deploy/deploy.sh
+```
+
+Der normale Aufruf `deploy.sh` ohne Variablen baut weiterhin die öffentliche Seite ohne KI.
 
 ## Betrieb auf dem VPS
 
@@ -45,10 +62,11 @@ sudo systemctl enable --now kodini-ai-proxy
 curl -s http://127.0.0.1:8787/texteditor/api/ai/health
 ```
 
-nginx: den Block `location ^~ /texteditor/api/` aus `deploy/nginx-texteditor.conf`
-einbinden und `nginx -s reload`. Danach das Frontend mit `VITE_AI_ENABLED=true` bauen
-(z. B. in `/opt/kodini-build/texteditor/.env.production.local`), sonst bleibt der
-KI-Knopf ausgeblendet.
+nginx: für die private Kopie `deploy/nginx-texteditor-ki.conf` (siehe oben). Soll die KI
+stattdessen **öffentlich** unter `/texteditor/` laufen (alle Besucher nutzen deinen Key),
+den Block `location ^~ /texteditor/api/` aus `deploy/nginx-texteditor.conf` einbinden und
+mit `VITE_AI_ENABLED=true ./deploy/deploy.sh` bauen. Ohne den Schalter bleibt der KI-Knopf
+ausgeblendet.
 
 Umgebungsvariablen: siehe `.env.example` (`ANTHROPIC_MODEL`, `AI_PORT`, `AI_MAX_CHARS`,
 `AI_RATE_PER_MINUTE`, `AI_ALLOWED_ORIGINS`).

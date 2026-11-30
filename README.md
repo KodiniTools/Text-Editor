@@ -176,7 +176,10 @@ Antwort streamt live und laesst sich einfuegen, als Dokument uebernehmen, als ne
 oeffnen oder kopieren; Einfuegen/Ersetzen sind normale Undo-Stufen.
 
 Die Funktion ist **standardmaessig aus** und erscheint nur, wenn das Frontend mit
-`VITE_AI_ENABLED=true` gebaut wird (siehe `.env.example`). Der Anthropic-API-Key liegt
+`VITE_AI_ENABLED=true` gebaut wird (siehe `.env.example`). Vorgesehen ist eine **private zweite
+Installation** unter `/texteditor-ki/` mit nginx-Passwortschutz (`BASE_PATH=/texteditor-ki/
+VITE_AI_ENABLED=true ./deploy/deploy.sh`, Block `deploy/nginx-texteditor-ki.conf`); die
+oeffentliche Seite unter `/texteditor/` bleibt ohne KI. Der Anthropic-API-Key liegt
 **ausschliesslich** beim kleinen Server-Proxy in [`server/`](server/README.md) als Umgebungsvariable;
 das Frontend ruft nur `POST /texteditor/api/ai` auf, das nginx an den Proxy durchreicht. Ohne
 aktivierte KI bleibt die App wie bisher eine reine Client-Anwendung ohne Server-Kommunikation.
@@ -403,9 +406,10 @@ optionalen KI-Funktionen sind aktiviert; dann laeuft zusaetzlich der Proxy aus `
 (systemd-Unit `kodini-ai-proxy`, nur lokal auf Port 8787; Einrichtung in
 [`server/README.md`](server/README.md)).
 
-Der Unterpfad ist im Build fest verdrahtet (`base: '/texteditor/'` in `vite.config.ts`); der Router
-uebernimmt ihn automatisch via `import.meta.env.BASE_URL`. Ein Build fuer einen anderen Pfad
-erfordert also eine Anpassung von `base`.
+Der Unterpfad kommt aus `VITE_BASE_PATH` (Standard `/texteditor/`, gesetzt in `vite.config.ts`);
+der Router uebernimmt ihn automatisch via `import.meta.env.BASE_URL`. `deploy.sh` reicht
+`BASE_PATH` durch und leitet daraus Zielverzeichnis und URL ab, z. B.
+`BASE_PATH=/texteditor-ki/ VITE_AI_ENABLED=true ./deploy/deploy.sh` fuer die private KI-Kopie.
 
 **1. Nginx** (einmalig)
 

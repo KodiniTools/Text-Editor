@@ -79,10 +79,21 @@ function injectPartials(): Plugin {
   }
 }
 
+/**
+ * Basispfad der Auslieferung. Standard /texteditor/ (https://kodinitools.com/texteditor/).
+ * Eine zweite, private Installation (z. B. mit KI-Funktionen und Passwortschutz)
+ * baut mit VITE_BASE_PATH=/texteditor-ki/ -- deploy.sh setzt die Variable aus
+ * BASE_PATH. Muss mit / beginnen und enden.
+ */
+const BASE = process.env.VITE_BASE_PATH || '/texteditor/'
+if (!/^\/.*\/$/.test(BASE)) {
+  throw new Error(`VITE_BASE_PATH muss mit / beginnen und enden, nicht "${BASE}"`)
+}
+const BASE_RE = BASE.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+
 export default defineConfig({
-  // Ausgeliefert unter https://kodinitools.com/texteditor/
-  // -> alle Asset-URLs in dist/index.html werden mit diesem Praefix gebaut.
-  base: '/texteditor/',
+  // Alle Asset-URLs in dist/index.html werden mit diesem Praefix gebaut.
+  base: BASE,
   plugins: [
     vue(),
     injectPartials(),
@@ -115,8 +126,8 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         // History-Routen (z. B. /texteditor/preview) offline auf die App-Shell.
-        navigateFallback: '/texteditor/index.html',
-        navigateFallbackDenylist: [/^\/texteditor\/(sw\.js|workbox-)/],
+        navigateFallback: `${BASE}index.html`,
+        navigateFallbackDenylist: [new RegExp(`^${BASE_RE}(sw\\.js|workbox-)`)],
         runtimeCaching: [
           {
             // Eigene Schriften (liegen unter dem Site-Root, nicht im Build).
@@ -132,7 +143,7 @@ export default defineConfig({
           {
             // Schriftliste -- nach dem Build erzeugt, daher nur zur Laufzeit.
             urlPattern: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) =>
-              sameOrigin && url.pathname === '/texteditor/fonts.json',
+              sameOrigin && url.pathname === `${BASE}fonts.json`,
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'kodini-fontlist' },
           },
@@ -160,7 +171,7 @@ export default defineConfig({
   // so wie es nginx auf dem VPS tut. Ohne laufenden Proxy antwortet er mit 5xx.
   server: {
     proxy: {
-      '/texteditor/api/': { target: 'http://127.0.0.1:8787', changeOrigin: false },
+      [`${BASE}api/`]: { target: 'http://127.0.0.1:8787', changeOrigin: false },
     },
   },
   test: {
