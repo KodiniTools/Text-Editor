@@ -177,6 +177,10 @@ main() {
     code="$(curl -s -o /dev/null -w '%{http_code}' "$URL" || true)"
     if [[ "$code" == "200" ]]; then
       log "$URL antwortet mit 200. Fertig."
+    elif [[ "$code" == "401" ]]; then
+      # Passwortgeschuetzte Installation (z. B. /texteditor-ki/ mit auth_basic):
+      # 401 heisst, nginx liefert den Pfad aus und verlangt das Passwort.
+      log "$URL antwortet mit 401 (Passwortschutz aktiv). Fertig."
     else
       err "$URL antwortet mit HTTP $code (erwartet 200)."
       err "Pruefe: tail -5 /var/log/nginx/kodinitools.com.error.log"
