@@ -34,6 +34,22 @@ describe('useAi', () => {
     expect(ai.hasResult.value).toBe(true)
   })
 
+  it('meldet jeden Zwischenstand an onDelta (Direkt-Schreiben)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        ndjsonResponse(['{"t":"Hal"}\n', '{"t":"lo"}\n{"done":true,"truncated":false}\n']),
+      ),
+    )
+    const ai = useAi('/api/ai')
+    const seen: string[] = []
+    await ai.run(
+      { action: 'write', text: '', instruction: 'Hi', locale: 'de' },
+      { onDelta: (soFar) => seen.push(soFar) },
+    )
+    expect(seen).toEqual(['Hal', 'Hallo'])
+  })
+
   it('legt HTTP-Fehler in error ab und liefert null', async () => {
     vi.stubGlobal(
       'fetch',

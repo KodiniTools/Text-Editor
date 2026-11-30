@@ -155,6 +155,7 @@ defineExpose({
   selectAll: rich.selectAll,
   deselect: rich.deselect,
   selectedText: rich.selectedText,
+  beginLiveInsert: rich.beginLiveInsert,
   insertImageFile: images.insertImageFile,
 })
 </script>

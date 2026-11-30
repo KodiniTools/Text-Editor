@@ -34,6 +34,20 @@ export interface SelectionFormat {
 }
 
 /** Oeffentliche Methoden der EditorArea-Komponente (via defineExpose). */
+/** Ziel einer Live-Einfuegung (KI schreibt direkt ins Dokument). */
+export type LiveInsertTarget = 'selection' | 'cursor' | 'document'
+
+/**
+ * Laufende Live-Einfuegung: update() zeigt den bisherigen Text im Dokument,
+ * commit() schreibt ihn als EINE Undo-Stufe fest, abort() stellt den alten
+ * Inhalt wieder her. Nach commit()/abort() sind weitere Aufrufe wirkungslos.
+ */
+export interface LiveInsert {
+  update: (text: string) => void
+  commit: () => void
+  abort: () => void
+}
+
 export interface EditorApi {
   focusEditor: () => void
   applyTransform: (fn: Transform) => void
@@ -73,6 +87,8 @@ export interface EditorApi {
   deselect: () => void
   /** Markierter Text als reiner Text ('' ohne Auswahl); nutzt die gemerkte Auswahl. */
   selectedText: () => string
+  /** Startet eine Live-Einfuegung (KI schreibt direkt ins Dokument); null ohne Feld. */
+  beginLiveInsert: (target: LiveInsertTarget) => LiveInsert | null
   /** Fuegt ein Bild ein (frei platzierbar). Gibt true bei Erfolg zurueck. */
   insertImageFile: (file: File) => Promise<boolean>
 }
