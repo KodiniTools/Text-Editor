@@ -211,6 +211,7 @@ export const de = {
   drop: {
     title: 'Zum Öffnen hier ablegen',
     hint: 'Text (.txt/.md/.html), Bild oder Sicherung (.json)',
+    hintPdf: 'Text (.txt/.md/.html), PDF, Bild oder Sicherung (.json)',
   },
   markdownPreview: {
     title: 'Markdown-Vorschau',
@@ -279,6 +280,11 @@ export const de = {
     dismiss: 'Schließen',
     newDoc: 'Neues Dokument angelegt',
     opened: (name: string): string => `Datei geöffnet: ${name}`,
+    pdfReading: 'PDF wird gelesen …',
+    pdfOpened: (name: string, pages: number): string =>
+      `PDF geöffnet: ${name} (${pages} ${pages === 1 ? 'Seite' : 'Seiten'}, nur Text)`,
+    pdfEmpty: 'Kein Text in der PDF gefunden -- vermutlich ein Scan ohne Textebene.',
+    pdfReadFailed: 'PDF konnte nicht gelesen werden.',
     savedTxt: 'Als .txt-Datei gespeichert',
     savedMd: 'Als Markdown-Datei gespeichert',
     savedHtml: 'Als HTML-Datei gespeichert',
@@ -995,6 +1001,7 @@ export const en: Messages = {
   drop: {
     title: 'Drop here to open',
     hint: 'Text (.txt/.md/.html), image or backup (.json)',
+    hintPdf: 'Text (.txt/.md/.html), PDF, image or backup (.json)',
   },
   markdownPreview: {
     title: 'Markdown preview',
@@ -1063,6 +1070,11 @@ export const en: Messages = {
     dismiss: 'Dismiss',
     newDoc: 'New document created',
     opened: (name: string): string => `File opened: ${name}`,
+    pdfReading: 'Reading PDF …',
+    pdfOpened: (name: string, pages: number): string =>
+      `PDF opened: ${name} (${pages} ${pages === 1 ? 'page' : 'pages'}, text only)`,
+    pdfEmpty: 'No text found in the PDF -- probably a scan without a text layer.',
+    pdfReadFailed: 'The PDF could not be read.',
     savedTxt: 'Saved as .txt file',
     savedMd: 'Saved as Markdown file',
     savedHtml: 'Saved as HTML file',

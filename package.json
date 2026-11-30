@@ -21,6 +21,7 @@
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
     "marked": "^12.0.2",
+    "pdfjs-dist": "^6.5.438",
     "pinia": "^2.2.2",
     "vue": "^3.4.38",
     "vue-router": "^4.4.3"

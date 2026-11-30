@@ -13,6 +13,8 @@ import { pageRenderOptions } from '@/utils/pageRenderOptions'
 import { buildHtmlDocument } from '@/utils/exportHtml'
 import { htmlToMarkdown } from '@/utils/htmlToMarkdown'
 import { isHtmlFile, readFileAsText } from '@/utils/files'
+import { isPdfFile } from '@/utils/pdfText'
+import { useOpenPdf } from '@/composables/useOpenPdf'
 import { useSaveDialog } from '@/composables/useSaveDialog'
 import { writeSaveTarget, type SaveExt } from '@/utils/saveFile'
 import { htmlFileToSource, textFileContent } from '@/utils/richText'
@@ -139,10 +141,20 @@ async function onImageChosen(e: Event): Promise<void> {
 function triggerImport(): void {
   fileInput.value?.click()
 }
+const { openPdf } = useOpenPdf()
+/** Oeffnen-Dialog: PDF nur in der KI-Version (Text wird im Browser ausgelesen). */
+const importAccept = AI_ENABLED
+  ? '.txt,.md,.markdown,.html,.htm,.pdf,text/*,application/pdf'
+  : '.txt,.md,.markdown,.html,.htm,text/*'
 function onFileChosen(e: Event): void {
   const input = e.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file) return
+  if (AI_ENABLED && isPdfFile(file)) {
+    input.value = ''
+    void openPdf(file)
+    return
+  }
   const html = isHtmlFile(file)
   const reader = new FileReader()
   reader.onload = () => {
@@ -561,7 +573,7 @@ defineExpose({ download, copyAll, triggerImport })
     <input
       ref="fileInput"
       type="file"
-      accept=".txt,.md,.markdown,.html,.htm,text/*"
+      :accept="importAccept"
       class="hidden"
       @change="onFileChosen"
     />

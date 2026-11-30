@@ -121,7 +121,14 @@ export default defineConfig({
         // Englische Sprachfassungen (*.en.html) sind nur für Crawler ohne JavaScript:
         // die App-Shell ist index.html, sie müssen nicht in den Offline-Cache.
         // Gleiches gilt für die deutschen Unterseiten-Köpfe aus DE_PAGES.
-        globIgnores: ['**/*.en.html', ...DE_PAGES.map((page) => page.file)],
+        // pdf.js (PDF-Import, nur KI-Version) ist gross und wird nur bei Bedarf
+        // geladen -- nicht in den Offline-Cache.
+        globIgnores: [
+          '**/*.en.html',
+          '**/pdfjs-*.js',
+          '**/pdf.worker*',
+          ...DE_PAGES.map((page) => page.file),
+        ],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         clientsClaim: true,
@@ -169,6 +176,17 @@ export default defineConfig({
   },
   // Entwicklung: KI-Anfragen an den lokalen Proxy (server/, Port 8787) weiterreichen,
   // so wie es nginx auf dem VPS tut. Ohne laufenden Proxy antwortet er mit 5xx.
+  build: {
+    rollupOptions: {
+      output: {
+        // pdf.js in einen eigenen, erkennbaren Chunk (siehe workbox.globIgnores).
+        manualChunks(id) {
+          if (id.includes('node_modules/pdfjs-dist/')) return 'pdfjs'
+          return undefined
+        },
+      },
+    },
+  },
   server: {
     proxy: {
       [`${BASE}api/`]: { target: 'http://127.0.0.1:8787', changeOrigin: false },
