@@ -16,7 +16,12 @@ import { UiButton, UiIconButton, UiSegmentedControl, UiSelect } from '@/componen
  * Zielsprache). Die Antwort streamt live; danach lässt sie sich einfügen,
  * als Dokument übernehmen, als neues Dokument öffnen oder kopieren.
  */
-const props = defineProps<{ editor: EditorApi | null; selection: SelectionFormat }>()
+const props = defineProps<{
+  editor: EditorApi | null
+  selection: SelectionFormat
+  /** Vorbelegte Anweisung (z. B. Prompt aus dem Prompt-Studio). */
+  initialInstruction?: string
+}>()
 const emit = defineEmits<{ close: [] }>()
 
 const store = useEditorStore()
@@ -25,7 +30,7 @@ const { showToast } = useToast()
 const ai = useAi()
 
 const mode = ref<AiAction>('write')
-const instruction = ref('')
+const instruction = ref(props.initialInstruction ?? '')
 const targetLanguage = ref(locale.value === 'en' ? 'Deutsch' : 'English')
 const instructionInput = ref<HTMLTextAreaElement | null>(null)
 

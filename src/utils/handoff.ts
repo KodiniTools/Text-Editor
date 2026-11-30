@@ -6,9 +6,14 @@
  * entfernt ihn und oeffnet den Inhalt als neues Dokument.
  *
  * Eintrag (JSON): { version: 1, source: string, name: string, content: string,
- *                   mimeType?: string, sharedAt: number }
+ *                   mimeType?: string, sharedAt: number, mode?: HandoffMode }
  *
- * Gegenstueck im Playlist Generator: src/utils/textEditorHandoff.ts
+ * `mode` (optional, Standard 'document'): 'ai-instruction' uebergibt den Inhalt
+ * nicht als Dokument, sondern als Anweisung an das KI-Panel (Prompt-Studio).
+ * Ohne aktivierte KI-Funktionen faellt der Editor auf 'document' zurueck.
+ *
+ * Gegenstuecke: Playlist Generator src/utils/textEditorHandoff.ts,
+ * Prompt-Studio src/lib/textEditor.ts
  */
 import { textFileContent } from './richText'
 
@@ -17,12 +22,16 @@ export const HANDOFF_VERSION = 1
 /** Aeltere Eintraege gelten als verwaist (Tab nie geladen) und werden verworfen. */
 export const HANDOFF_MAX_AGE_MS = 60 * 60 * 1000
 
+export type HandoffMode = 'document' | 'ai-instruction'
+const HANDOFF_MODES: readonly HandoffMode[] = ['document', 'ai-instruction']
+
 export interface HandoffDocument {
   source: string
   name: string
   content: string
   mimeType?: string
   sharedAt: number
+  mode?: HandoffMode
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -36,6 +45,7 @@ function isHandoffDocument(value: unknown, now: number): value is HandoffDocumen
   if (typeof value.content !== 'string') return false
   if (typeof value.sharedAt !== 'number' || !Number.isFinite(value.sharedAt)) return false
   if (value.mimeType !== undefined && typeof value.mimeType !== 'string') return false
+  if (value.mode !== undefined && !HANDOFF_MODES.includes(value.mode as HandoffMode)) return false
   return now - value.sharedAt <= HANDOFF_MAX_AGE_MS
 }
 
@@ -72,4 +82,9 @@ export function handoffDocumentName(doc: HandoffDocument): string {
  */
 export function handoffContent(doc: HandoffDocument): string {
   return textFileContent(doc.content)
+}
+
+/** true, wenn der Inhalt als Anweisung fuer das KI-Panel gedacht ist. */
+export function isAiInstructionHandoff(doc: HandoffDocument): boolean {
+  return doc.mode === 'ai-instruction'
 }

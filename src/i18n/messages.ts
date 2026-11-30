@@ -310,6 +310,7 @@ export const de = {
     previewBlocked: 'Vorschau blockiert -- bitte Popups für diese Seite erlauben',
     handoffOpened: (name: string): string => `Datei übernommen: ${name}`,
     handoffEmpty: 'Keine Datei zur Übernahme gefunden',
+    handoffPrompt: (name: string): string => `Prompt übernommen: ${name}`,
     closedUndo: 'Rückgängig',
     storageFull:
       'Browser-Speicher voll -- neue Änderungen werden nicht mehr gesichert. Bitte „Speichern → Sicherung exportieren“ und Dokumente mit vielen Bildern schließen.',
@@ -1085,6 +1086,7 @@ export const en: Messages = {
     previewBlocked: 'Preview blocked -- please allow pop-ups for this site',
     handoffOpened: (name: string): string => `File received: ${name}`,
     handoffEmpty: 'No file found to take over',
+    handoffPrompt: (name: string): string => `Prompt received: ${name}`,
     closedUndo: 'Undo',
     storageFull:
       'Browser storage full -- new changes are no longer saved. Please use “Save → Export backup” and close documents with many images.',
