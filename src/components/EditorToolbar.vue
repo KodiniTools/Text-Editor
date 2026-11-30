@@ -16,6 +16,7 @@ import { isHtmlFile, readFileAsText } from '@/utils/files'
 import { useSaveDialog } from '@/composables/useSaveDialog'
 import { writeSaveTarget, type SaveExt } from '@/utils/saveFile'
 import { htmlFileToSource, textFileContent } from '@/utils/richText'
+import { AI_ENABLED } from '@/config/ai'
 
 const store = useEditorStore()
 const { t } = useI18n()
@@ -28,6 +29,7 @@ const props = defineProps<{
   editor: EditorApi | null
   selection: SelectionFormat
   markdownOpen?: boolean
+  aiOpen?: boolean
 }>()
 
 function newDocument(): void {
@@ -47,6 +49,7 @@ const emit = defineEmits<{
   exportPdf: []
   preview: []
   toggleMarkdown: []
+  toggleAi: []
   help: []
 }>()
 
@@ -486,6 +489,18 @@ defineExpose({ download, copyAll, triggerImport })
     <TransformMenu @apply="(fn: Transform) => emit('transform', fn)" />
     <button type="button" class="tb-btn" :title="t.toolbar.findTitle" @click="emit('toggleFind')">
       {{ t.toolbar.find }}
+    </button>
+    <!-- KI (Schreiben/Uebersetzen) nur, wenn der Proxy konfiguriert ist (VITE_AI_ENABLED). -->
+    <button
+      v-if="AI_ENABLED"
+      type="button"
+      class="tb-btn"
+      :class="props.aiOpen ? 'text-accent' : ''"
+      :title="t.ai.buttonTitle"
+      :aria-pressed="props.aiOpen"
+      @click="emit('toggleAi')"
+    >
+      {{ t.ai.button }}
     </button>
 
     <span class="mx-1 h-5 w-px bg-line" />

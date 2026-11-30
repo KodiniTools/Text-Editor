@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import '@/styles/kodini-controls.css'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useEditorStore } from '@/stores/editor'
 import { useKeyboardShortcuts } from '@/composables/useKeyboardShortcuts'
@@ -30,6 +38,10 @@ import StatusBar from '@/components/StatusBar.vue'
 import ShortcutHelp from '@/components/ShortcutHelp.vue'
 import SaveDialog from '@/components/SaveDialog.vue'
 import MarkdownPreview from '@/components/MarkdownPreview.vue'
+import { AI_ENABLED } from '@/config/ai'
+
+// KI-Panel lazy: eigener Chunk, der ohne VITE_AI_ENABLED nie geladen wird.
+const AiPanel = defineAsyncComponent(() => import('@/components/AiPanel.vue'))
 import { LIMITS } from '@/stores/editor'
 
 const store = useEditorStore()
@@ -41,6 +53,7 @@ const router = useRouter()
 
 const editorAreaRef = ref<InstanceType<typeof EditorArea> | null>(null)
 const findRef = ref<InstanceType<typeof FindReplace> | null>(null)
+const aiRef = ref<{ focus: () => void } | null>(null)
 const toolbarRef = ref<InstanceType<typeof EditorToolbar> | null>(null)
 const formatBarRef = ref<InstanceType<typeof FormatBar> | null>(null)
 
@@ -49,6 +62,7 @@ const editorApi = computed<EditorApi | null>(() => editorAreaRef.value)
 const showFind = ref(false)
 const showHelp = ref(false)
 const showMarkdown = ref(false)
+const showAi = ref(false)
 const cursorLine = ref(1)
 const cursorCol = ref(1)
 
@@ -142,6 +156,18 @@ function toggleFind(): void {
     editorApi.value?.focusEditor()
   } else {
     openFind()
+  }
+}
+
+/** KI-Panel (Schreiben/Uebersetzen) ein-/ausblenden -- nur wenn konfiguriert. */
+function toggleAi(): void {
+  if (!AI_ENABLED) return
+  if (showAi.value) {
+    showAi.value = false
+    editorApi.value?.focusEditor()
+  } else {
+    showAi.value = true
+    nextTick(() => aiRef.value?.focus())
   }
 }
 
@@ -342,6 +368,7 @@ useKeyboardShortcuts({
   'mod+f': openFind,
   'mod+g': findNextShortcut,
   'mod+shift+g': findPrevShortcut,
+  'mod+shift+k': toggleAi,
 
   // Format
   'mod+b': () => editorApi.value?.toggleBold(),
@@ -373,6 +400,8 @@ useKeyboardShortcuts({
     } else if (showFind.value) {
       showFind.value = false
       editorApi.value?.focusEditor()
+    } else if (showAi.value) {
+      toggleAi()
     } else if (store.settings.focusMode) {
       // Fokus-Modus mit Esc verlassen -- der Editor-Zustand bleibt vollstaendig
       // erhalten (Dokumente, Einstellungen, Undo/Redo-Historie).
@@ -396,8 +425,10 @@ useKeyboardShortcuts({
         :editor="editorApi"
         :selection="selFormat"
         :markdown-open="showMarkdown"
+        :ai-open="showAi"
         @transform="onTransform"
         @toggle-find="toggleFind"
+        @toggle-ai="toggleAi"
         @print="printDocument"
         @export-pdf="exportPdfDocument"
         @preview="openPreview"
@@ -408,6 +439,13 @@ useKeyboardShortcuts({
     </template>
 
     <FindReplace v-if="showFind" ref="findRef" :editor="editorApi" @close="toggleFind" />
+    <AiPanel
+      v-if="AI_ENABLED && showAi"
+      ref="aiRef"
+      :editor="editorApi"
+      :selection="selFormat"
+      @close="toggleAi"
+    />
 
     <ShortcutHelp v-if="showHelp" @close="showHelp = false" />
     <SaveDialog />

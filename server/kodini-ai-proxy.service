@@ -1,0 +1,22 @@
+# systemd-Unit fuer den KI-Proxy des Kodini Texteditors.
+#   sudo cp server/kodini-ai-proxy.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now kodini-ai-proxy
+[Unit]
+Description=Kodini Texteditor AI Proxy (Anthropic API)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/kodini-build/texteditor/server
+EnvironmentFile=/etc/kodini/ai-proxy.env
+ExecStart=/usr/bin/node dist/index.js
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

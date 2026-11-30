@@ -154,6 +154,7 @@ defineExpose({
   toggleNumberedList: rich.toggleNumberedList,
   selectAll: rich.selectAll,
   deselect: rich.deselect,
+  selectedText: rich.selectedText,
   insertImageFile: images.insertImageFile,
 })
 </script>

@@ -71,6 +71,8 @@ export interface EditorApi {
   selectAll: () => void
   /** Hebt die Markierung auf. */
   deselect: () => void
+  /** Markierter Text als reiner Text ('' ohne Auswahl); nutzt die gemerkte Auswahl. */
+  selectedText: () => string
   /** Fuegt ein Bild ein (frei platzierbar). Gibt true bei Erfolg zurueck. */
   insertImageFile: (file: File) => Promise<boolean>
 }

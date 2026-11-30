@@ -9,7 +9,13 @@ import globals from 'globals'
 // - Formatierung bleibt bei Prettier; skipFormatting schaltet alle Regeln ab,
 //   die sich mit Prettier ueberschneiden, damit sich beide nicht widersprechen.
 export default defineConfigWithVueTs(
-  globalIgnores(['dist/**', 'node_modules/**', 'coverage/**']),
+  globalIgnores([
+    'dist/**',
+    'node_modules/**',
+    'coverage/**',
+    'server/dist/**',
+    'server/node_modules/**',
+  ]),
 
   {
     name: 'app/dateien',
@@ -34,9 +40,9 @@ export default defineConfigWithVueTs(
     rules: { 'vue/require-default-prop': 'off' },
   },
 
-  // Node-Globals fuer Build-/Tooling-Dateien.
+  // Node-Globals fuer Build-/Tooling-Dateien und den KI-Proxy (server/).
   {
-    files: ['*.{ts,js,mjs}', 'vite.config.ts'],
+    files: ['*.{ts,js,mjs}', 'vite.config.ts', 'server/src/**/*.ts'],
     languageOptions: {
       globals: { ...globals.node },
     },

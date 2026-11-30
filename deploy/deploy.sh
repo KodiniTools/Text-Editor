@@ -18,6 +18,10 @@
 #   BRANCH=claude/mein-feature ./deploy/deploy.sh          # anderen Branch deployen
 #   TARGET=/var/www/staging/texteditor ./deploy/deploy.sh  # anderes Zielverzeichnis
 #
+# Private KI-Installation unter eigenem Pfad (siehe deploy/nginx-texteditor-ki.conf):
+#   BASE_PATH=/texteditor-ki/ VITE_AI_ENABLED=true ./deploy/deploy.sh
+#   (TARGET und URL folgen dann automatisch dem Pfad, sofern nicht gesetzt)
+#
 # Alles steckt in main(), damit ein "git reset" auf das Script selbst den
 # laufenden Durchgang nicht zerreisst (bash liest Scripts sonst haeppchenweise).
 
@@ -25,13 +29,23 @@ set -euo pipefail
 
 main() {
   local BRANCH="${BRANCH:-main}"
-  local TARGET="${TARGET:-/var/www/kodinitools.com/texteditor}"
+  # Basispfad der Auslieferung; geht als VITE_BASE_PATH in den Build (vite.config.ts)
+  # und wird nach dem Build gegen dist/index.html geprueft.
+  local BASE_PATH="${BASE_PATH:-/texteditor/}"
+  case "$BASE_PATH" in
+    /*/) ;;
+    *)
+      err "BASE_PATH '$BASE_PATH' muss mit / beginnen und enden (z. B. /texteditor-ki/)."
+      return 2
+      ;;
+  esac
+  local SUBDIR="${BASE_PATH#/}"
+  SUBDIR="${SUBDIR%/}"
+  local TARGET="${TARGET:-/var/www/kodinitools.com/${SUBDIR}}"
   local OWNER="${OWNER:-www-data:www-data}"
-  local URL="${URL:-https://kodinitools.com/texteditor/}"
+  local URL="${URL:-https://kodinitools.com${BASE_PATH}}"
   # Ordner mit den eigenen Schriften; sein Inhalt landet in fonts.json.
   local FONTS_DIR="${FONTS_DIR:-/var/www/kodinitools.com/public/fonts}"
-  # Muss zu 'base' in vite.config.ts passen -- wird nach dem Build geprueft.
-  local BASE_PATH='/texteditor/'
 
   local dry_run=0
   case "${1:-}" in
@@ -97,8 +111,8 @@ main() {
   log "Installiere Abhaengigkeiten (npm ci) ..."
   npm ci --no-audit --no-fund
 
-  log "Baue (Typecheck + Vite) ..."
-  npm run build
+  log "Baue (Typecheck + Vite, Basispfad ${BASE_PATH}, KI: ${VITE_AI_ENABLED:-false}) ..."
+  VITE_BASE_PATH="$BASE_PATH" npm run build
 
   # --- 3. Build pruefen, BEVOR das Live-Verzeichnis angefasst wird ----------
   if [[ ! -f dist/index.html ]]; then
@@ -107,7 +121,7 @@ main() {
   fi
   if ! grep -q "${BASE_PATH}assets/" dist/index.html; then
     err "dist/index.html verweist nicht auf ${BASE_PATH}assets/."
-    err "In vite.config.ts fehlt 'base: \"${BASE_PATH}\"' -- so gebaut bliebe"
+    err "VITE_BASE_PATH=${BASE_PATH} kam nicht im Build an -- so gebaut bliebe"
     err "die Seite unter $URL weiss (alle Assets 404)."
     err "Live-Verzeichnis wurde nicht angefasst."
     return 1
