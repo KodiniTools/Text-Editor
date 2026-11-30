@@ -21,7 +21,12 @@ import { writeSaveTarget } from '@/utils/saveFile'
 import { useSaveDialog } from '@/composables/useSaveDialog'
 import { isBackupFile, isHtmlFile, isImageFile, isTextFile, readFileAsText } from '@/utils/files'
 import { htmlFileToSource, textFileContent } from '@/utils/richText'
-import { handoffContent, handoffDocumentName, readHandoff } from '@/utils/handoff'
+import {
+  handoffContent,
+  handoffDocumentName,
+  isAiInstructionHandoff,
+  readHandoff,
+} from '@/utils/handoff'
 import { loadFont, findFont } from '@/config/fonts'
 import { useToast } from '@/composables/useToast'
 import type { EditorApi, SelectionFormat } from '@/types'
@@ -63,6 +68,8 @@ const showFind = ref(false)
 const showHelp = ref(false)
 const showMarkdown = ref(false)
 const showAi = ref(false)
+/** Anweisung, mit der das KI-Panel beim naechsten Oeffnen vorbelegt wird (Uebernahme). */
+const aiInitialInstruction = ref('')
 const cursorLine = ref(1)
 const cursorCol = ref(1)
 
@@ -164,6 +171,7 @@ function toggleAi(): void {
   if (!AI_ENABLED) return
   if (showAi.value) {
     showAi.value = false
+    aiInitialInstruction.value = ''
     editorApi.value?.focusEditor()
   } else {
     showAi.value = true
@@ -250,7 +258,14 @@ const { active: dropActive } = useFileDrop(handleDroppedFiles)
 function consumeHandoff(): void {
   const expected = typeof route.query.source === 'string'
   const doc = readHandoff()
-  if (doc) {
+  if (doc && isAiInstructionHandoff(doc) && AI_ENABLED) {
+    // Prompt aus dem Prompt-Studio: nicht als Dokument, sondern als KI-Anweisung.
+    aiInitialInstruction.value = doc.content
+    showAi.value = true
+    nextTick(() => aiRef.value?.focus())
+    showToast(t.value.toast.handoffPrompt(doc.name), { key: 'handoff' })
+  } else if (doc) {
+    // Ohne KI-Funktionen landet auch ein Prompt als normales Dokument im Editor.
     store.openDocument(handoffDocumentName(doc), handoffContent(doc))
     showToast(t.value.toast.handoffOpened(doc.name), { key: 'handoff' })
   } else if (expected) {
@@ -444,6 +459,7 @@ useKeyboardShortcuts({
       ref="aiRef"
       :editor="editorApi"
       :selection="selFormat"
+      :initial-instruction="aiInitialInstruction"
       @close="toggleAi"
     />
 

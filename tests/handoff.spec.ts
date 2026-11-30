@@ -4,6 +4,7 @@ import {
   HANDOFF_STORAGE_KEY,
   handoffContent,
   handoffDocumentName,
+  isAiInstructionHandoff,
   readHandoff,
   type HandoffDocument,
 } from '@/utils/handoff'
@@ -55,6 +56,7 @@ describe('readHandoff', () => {
     ['Inhalt kein String', entry({ content: 42 })],
     ['Name kein String', entry({ name: null })],
     ['mimeType kein String', entry({ mimeType: 7 })],
+    ['unbekannter mode', entry({ mode: 'upload' })],
     ['veraltet', entry({ sharedAt: NOW - HANDOFF_MAX_AGE_MS - 1 })],
   ])('verwirft %s und raeumt den Eintrag trotzdem weg', (_label, value) => {
     store(value)
@@ -65,6 +67,23 @@ describe('readHandoff', () => {
   it('akzeptiert einen Eintrag ohne mimeType', () => {
     store(entry({ mimeType: undefined }))
     expect(readHandoff(NOW)?.mimeType).toBeUndefined()
+  })
+
+  it('liest den optionalen mode (Prompt-Studio: KI-Anweisung)', () => {
+    store(entry({ source: 'prompt-studio', name: 'Prompt', mode: 'ai-instruction' }))
+    const doc = readHandoff(NOW)
+    expect(doc?.mode).toBe('ai-instruction')
+    expect(doc && isAiInstructionHandoff(doc)).toBe(true)
+  })
+
+  it('behandelt Eintraege ohne mode und mit mode document als Dokument', () => {
+    store(entry())
+    const plain = readHandoff(NOW)
+    expect(plain && isAiInstructionHandoff(plain)).toBe(false)
+    store(entry({ mode: 'document' }))
+    const explicit = readHandoff(NOW)
+    expect(explicit?.mode).toBe('document')
+    expect(explicit && isAiInstructionHandoff(explicit)).toBe(false)
   })
 })
 
