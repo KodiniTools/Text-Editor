@@ -1,6 +1,6 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, watch, type Ref } from 'vue'
 import { useEditorStore } from '@/stores/editor'
-import type { BlockType, SelectionFormat } from '@/types'
+import type { BlockType, LiveInsert, LiveInsertTarget, SelectionFormat } from '@/types'
 import type { Transform } from '@/utils/textTransforms'
 import { htmlToPlain, normalizeUrl, plainToHtml, sanitizeHtml } from '@/utils/richText'
 
@@ -675,6 +675,114 @@ export function useRichText({ editable, measure, onCursor, onSelection }: RichTe
     return savedRange?.toString() ?? ''
   }
 
+  /* ---------- Live-Einfuegung (KI schreibt direkt ins Dokument) ---------- */
+  /**
+   * Ersetzt die Auswahl (bzw. das ganze Dokument oder nichts am Cursor) durch
+   * einen Platzhalter, der mit jedem update() den bisherigen Text zeigt. Waehrend-
+   * dessen laeuft kein Store-Sync (suppressInput), der Store haelt also noch den
+   * alten Stand. commit() tauscht den Platzhalter gegen den endgueltigen Inhalt
+   * und schreibt alles als EINE Undo-Stufe fest; abort() stellt den alten Inhalt
+   * aus dem Store wieder her.
+   */
+  function beginLiveInsert(target: LiveInsertTarget): LiveInsert | null {
+    const el = editable.value
+    if (!el) return null
+    // Erst die Auswahl bestimmen, dann fokussieren: focus() kann den Caret
+    // versetzen, wenn die Auswahl gerade ausserhalb des Feldes lag.
+    restoreSelection()
+    const sel = window.getSelection()
+    if (!sel) return null
+    let range: Range
+    const inField = sel.rangeCount > 0 && el.contains(sel.getRangeAt(0).commonAncestorContainer)
+    if (target === 'document' || !inField) {
+      range = document.createRange()
+      range.selectNodeContents(el)
+      // Ohne Cursor im Feld: hinten anfuegen statt den Inhalt zu ersetzen.
+      if (target !== 'document') range.collapse(false)
+    } else {
+      range = sel.getRangeAt(0).cloneRange()
+      if (target === 'cursor') range.collapse(false)
+    }
+
+    suppressInput = true
+    savedRange = null
+    range.deleteContents()
+    const span = document.createElement('span')
+    span.dataset.aiLive = ''
+    span.style.whiteSpace = 'pre-wrap'
+    range.insertNode(span)
+    el.focus()
+    sel.removeAllRanges()
+
+    let text = ''
+    let finished = false
+
+    function finish(): void {
+      finished = true
+      suppressInput = false
+    }
+
+    function placeCaretAfter(node: Node): void {
+      const r = document.createRange()
+      r.setStartAfter(node)
+      r.collapse(true)
+      sel?.removeAllRanges()
+      sel?.addRange(r)
+    }
+
+    return {
+      update(soFar: string): void {
+        if (finished) return
+        text = soFar
+        span.textContent = soFar
+        span.scrollIntoView?.({ block: 'nearest' })
+      },
+      commit(): void {
+        if (finished) return
+        finish()
+        if (span.isConnected) {
+          if (text.includes('\n')) {
+            // Mehrzeilig: als Bloecke einfuegen. execCommand teilt den umgebenden
+            // Absatz sauber; ohne execCommand (Tests) direkt im DOM ersetzen.
+            const html = sanitizeHtml(plainToHtml(text))
+            const r = document.createRange()
+            r.selectNode(span)
+            sel.removeAllRanges()
+            sel.addRange(r)
+            let ok = false
+            try {
+              ok = document.execCommand('insertHTML', false, html)
+            } catch {
+              ok = false
+            }
+            if (!ok || span.isConnected) {
+              const tpl = document.createElement('template')
+              tpl.innerHTML = html
+              const last = tpl.content.lastChild
+              span.replaceWith(tpl.content)
+              if (last) placeCaretAfter(last)
+            }
+          } else {
+            const node = document.createTextNode(text)
+            span.replaceWith(node)
+            placeCaretAfter(node)
+          }
+        }
+        el.normalize()
+        commitDiscrete()
+      },
+      abort(): void {
+        if (finished) return
+        finish()
+        el.innerHTML = store.activeContent
+        placeCaretEnd()
+        measure()
+        reportCursor()
+        reportSelection()
+      },
+    }
+  }
+
   function deselect(): void {
     const sel = window.getSelection()
     sel?.removeAllRanges()
@@ -737,5 +845,6 @@ export function useRichText({ editable, measure, onCursor, onSelection }: RichTe
     selectAll,
     deselect,
     selectedText,
+    beginLiveInsert,
   }
 }

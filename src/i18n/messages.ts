@@ -354,6 +354,10 @@ export const de = {
     errorNetwork: 'KI-Dienst nicht erreichbar. Bitte Verbindung prüfen und erneut versuchen.',
     errorGeneric: 'Die Anfrage ist fehlgeschlagen.',
     privacyHint: 'Der ausgewählte Text wird zur Verarbeitung an den KI-Dienst gesendet.',
+    direct: 'Direkt ins Dokument',
+    directTitle:
+      'Antwort live ins Dokument schreiben statt in die Vorschau (rückgängig mit Strg+Z)',
+    writing: 'Schreibt ins Dokument …',
   },
   transformMenu: {
     hint: 'Wird auf Auswahl oder ganzen Text angewendet',
@@ -1129,6 +1133,10 @@ export const en: Messages = {
     errorNetwork: 'AI service unreachable. Please check your connection and try again.',
     errorGeneric: 'The request failed.',
     privacyHint: 'The selected text is sent to the AI service for processing.',
+    direct: 'Write into document',
+    directTitle:
+      'Stream the answer straight into the document instead of the preview (undo with Ctrl+Z)',
+    writing: 'Writing into the document …',
   },
   transformMenu: {
     hint: 'Applies to selection or whole text',

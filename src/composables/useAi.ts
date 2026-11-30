@@ -17,8 +17,14 @@ export function useAi(endpoint: string = AI_ENDPOINT) {
 
   let controller: AbortController | null = null
 
-  /** Startet eine Anfrage; eine laufende wird vorher abgebrochen. */
-  async function run(request: AiRequest): Promise<AiResult | null> {
+  /**
+   * Startet eine Anfrage; eine laufende wird vorher abgebrochen.
+   * `onDelta` bekommt zusaetzlich jeden Zwischenstand (Live-Schreiben ins Dokument).
+   */
+  async function run(
+    request: AiRequest,
+    opts: { onDelta?: (soFar: string) => void } = {},
+  ): Promise<AiResult | null> {
     cancel()
     controller = new AbortController()
     const mine = controller
@@ -31,7 +37,9 @@ export function useAi(endpoint: string = AI_ENDPOINT) {
         endpoint,
         signal: mine.signal,
         onDelta: (_chunk, soFar) => {
-          if (controller === mine) output.value = soFar
+          if (controller !== mine) return
+          output.value = soFar
+          opts.onDelta?.(soFar)
         },
       })
       if (controller !== mine) return null

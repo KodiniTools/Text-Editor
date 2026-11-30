@@ -6,9 +6,19 @@ import { useToast } from '@/composables/useToast'
 import { useAi } from '@/composables/useAi'
 import { AI_MAX_CHARS, AI_TARGET_LANGUAGES } from '@/config/ai'
 import { plainToHtml } from '@/utils/richText'
-import type { AiAction } from '@/utils/aiClient'
-import type { EditorApi, SelectionFormat } from '@/types'
+import type { AiAction, AiRequest } from '@/utils/aiClient'
+import type { EditorApi, LiveInsertTarget, SelectionFormat } from '@/types'
 import { UiButton, UiIconButton, UiSegmentedControl, UiSelect } from '@/components/ui'
+
+/** Merkt sich den Schalter „Direkt ins Dokument“ (Standard: an). */
+const AI_DIRECT_KEY = 'kodinitools-texteditor-ai-direct'
+function readDirectSetting(): boolean {
+  try {
+    return localStorage.getItem(AI_DIRECT_KEY) !== '0'
+  } catch {
+    return true
+  }
+}
 
 /**
  * KI-Panel unter der Werkzeugleiste: „Schreiben“ (Anweisung auf Auswahl,
@@ -31,6 +41,15 @@ const ai = useAi()
 
 const mode = ref<AiAction>('write')
 const instruction = ref(props.initialInstruction ?? '')
+/** Antwort live ins Dokument schreiben (Standard) statt in die Vorschau. */
+const direct = ref(readDirectSetting())
+watch(direct, (value) => {
+  try {
+    localStorage.setItem(AI_DIRECT_KEY, value ? '1' : '0')
+  } catch {
+    /* localStorage evtl. blockiert */
+  }
+})
 const targetLanguage = ref(locale.value === 'en' ? 'Deutsch' : 'English')
 const instructionInput = ref<HTMLTextAreaElement | null>(null)
 
@@ -53,6 +72,15 @@ const sourceLabel = computed(() =>
 )
 const tooLong = computed(() => sourceText.value.length > AI_MAX_CHARS)
 
+/** Wohin die KI beim Direkt-Schreiben schreibt: Auswahl, ganzes Dokument oder Cursor. */
+const liveTarget = computed<LiveInsertTarget>(() =>
+  props.selection.hasSelection
+    ? 'selection'
+    : sourceText.value.trim() === ''
+      ? 'cursor'
+      : 'document',
+)
+
 const canStart = computed(() => {
   if (ai.running.value || tooLong.value) return false
   if (mode.value === 'translate') return sourceText.value.trim() !== ''
@@ -68,14 +96,29 @@ const errorText = computed(() => {
 
 async function start(): Promise<void> {
   if (!canStart.value) return
-  const text = sourceText.value
-  await ai.run({
+  const request: AiRequest = {
     action: mode.value,
-    text,
+    text: sourceText.value,
     instruction: mode.value === 'write' ? instruction.value.trim() : undefined,
     targetLanguage: mode.value === 'translate' ? targetLanguage.value : undefined,
     locale: locale.value,
-  })
+  }
+  const live = direct.value ? (props.editor?.beginLiveInsert(liveTarget.value) ?? null) : null
+  if (!live) {
+    await ai.run(request)
+    return
+  }
+  // Direkt-Modus: jeder Zwischenstand landet im Dokument; am Ende EINE Undo-Stufe.
+  // Ein Abbruch durch den Nutzer behaelt den Teiltext (wie die Vorschau), ein
+  // Fehler oder eine leere Antwort stellt den alten Inhalt wieder her.
+  const target = liveTarget.value
+  await ai.run(request, { onDelta: live.update })
+  if (ai.error.value === null && ai.output.value !== '') {
+    live.commit()
+    showToast(target === 'document' ? t.value.ai.replaced : t.value.ai.inserted, { key: 'ai' })
+  } else {
+    live.abort()
+  }
 }
 
 /* ---------- Ergebnis übernehmen ---------- */
@@ -134,6 +177,18 @@ defineExpose({ focus })
     <div class="flex flex-wrap items-center gap-2">
       <UiSegmentedControl v-model="mode" size="sm" :label="t.ai.title" :options="modeOptions" />
       <span class="text-xs text-ink-3">{{ sourceLabel }}</span>
+      <label
+        class="flex cursor-pointer items-center gap-1 text-xs text-ink-2"
+        :title="t.ai.directTitle"
+      >
+        <input
+          v-model="direct"
+          type="checkbox"
+          class="accent-accent"
+          :disabled="ai.running.value"
+        />
+        {{ t.ai.direct }}
+      </label>
       <span class="flex-1" />
       <UiIconButton size="sm" :label="t.ai.close" @click="emit('close')">
         <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -190,7 +245,14 @@ defineExpose({ focus })
     <p v-if="tooLong" class="text-xs text-danger">{{ t.ai.tooLong(AI_MAX_CHARS) }}</p>
     <p v-else-if="errorText" class="text-xs text-danger" role="alert">{{ errorText }}</p>
 
-    <template v-if="ai.output.value !== ''">
+    <template v-if="direct">
+      <p v-if="ai.running.value" class="text-xs text-ink-3" aria-live="polite">
+        {{ t.ai.writing }}<span class="ai-cursor" aria-hidden="true" />
+      </p>
+      <p v-else-if="ai.truncated.value" class="text-xs text-ink-3">{{ t.ai.truncated }}</p>
+      <p v-else class="text-xs text-ink-3">{{ t.ai.privacyHint }}</p>
+    </template>
+    <template v-else-if="ai.output.value !== ''">
       <pre
         class="ai-output max-h-48 overflow-auto whitespace-pre-wrap rounded-sm border border-line bg-surface-1 p-2 text-sm text-ink"
         aria-live="polite">{{ ai.output.value }}<span v-if="ai.running.value" class="ai-cursor" aria-hidden="true" /></pre>
