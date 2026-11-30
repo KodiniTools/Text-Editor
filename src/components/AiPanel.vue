@@ -4,14 +4,24 @@ import { useEditorStore } from '@/stores/editor'
 import { useI18n } from '@/i18n'
 import { useToast } from '@/composables/useToast'
 import { useAi } from '@/composables/useAi'
-import { AI_MAX_CHARS, AI_TARGET_LANGUAGES } from '@/config/ai'
+import { AI_CSV_COLUMNS, AI_MAX_CHARS, AI_TARGET_LANGUAGES } from '@/config/ai'
 import { plainToHtml } from '@/utils/richText'
+import { downloadBlob } from '@/utils/files'
 import type { AiAction, AiRequest } from '@/utils/aiClient'
 import type { EditorApi, LiveInsertTarget, SelectionFormat } from '@/types'
 import { UiButton, UiIconButton, UiSegmentedControl, UiSelect } from '@/components/ui'
 
 /** Merkt sich den Schalter „Direkt ins Dokument“ (Standard: an). */
 const AI_DIRECT_KEY = 'kodinitools-texteditor-ai-direct'
+/** Merkt sich die zuletzt genutzten CSV-Spalten. */
+const AI_CSV_COLUMNS_KEY = 'kodinitools-texteditor-ai-csv-columns'
+function readCsvColumns(): string {
+  try {
+    return localStorage.getItem(AI_CSV_COLUMNS_KEY) ?? AI_CSV_COLUMNS
+  } catch {
+    return AI_CSV_COLUMNS
+  }
+}
 function readDirectSetting(): boolean {
   try {
     return localStorage.getItem(AI_DIRECT_KEY) !== '0'
@@ -51,12 +61,25 @@ watch(direct, (value) => {
   }
 })
 const targetLanguage = ref(locale.value === 'en' ? 'Deutsch' : 'English')
+/** CSV-Modus: gewuenschte Spalten (Semikolon-Liste). */
+const csvColumns = ref(readCsvColumns())
+watch(csvColumns, (value) => {
+  try {
+    localStorage.setItem(AI_CSV_COLUMNS_KEY, value)
+  } catch {
+    /* localStorage evtl. blockiert */
+  }
+})
 const instructionInput = ref<HTMLTextAreaElement | null>(null)
+const columnsInput = ref<HTMLInputElement | null>(null)
 
 const modeOptions = computed(() => [
   { value: 'write', label: t.value.ai.modeWrite },
   { value: 'translate', label: t.value.ai.modeTranslate },
+  { value: 'csv', label: t.value.ai.modeCsv },
 ])
+/** CSV gehoert nicht ins Dokument: immer Vorschau, dann Download. */
+const liveMode = computed(() => direct.value && mode.value !== 'csv')
 const languageOptions = computed(() => AI_TARGET_LANGUAGES.map((l) => ({ ...l })))
 
 /** Quelle: markierter Text, sonst das ganze Dokument. */
@@ -83,7 +106,7 @@ const liveTarget = computed<LiveInsertTarget>(() =>
 
 const canStart = computed(() => {
   if (ai.running.value || tooLong.value) return false
-  if (mode.value === 'translate') return sourceText.value.trim() !== ''
+  if (mode.value !== 'write') return sourceText.value.trim() !== ''
   return instruction.value.trim() !== '' || sourceText.value.trim() !== ''
 })
 
@@ -99,11 +122,16 @@ async function start(): Promise<void> {
   const request: AiRequest = {
     action: mode.value,
     text: sourceText.value,
-    instruction: mode.value === 'write' ? instruction.value.trim() : undefined,
+    instruction:
+      mode.value === 'write'
+        ? instruction.value.trim()
+        : mode.value === 'csv'
+          ? csvColumns.value.trim()
+          : undefined,
     targetLanguage: mode.value === 'translate' ? targetLanguage.value : undefined,
     locale: locale.value,
   }
-  const live = direct.value ? (props.editor?.beginLiveInsert(liveTarget.value) ?? null) : null
+  const live = liveMode.value ? (props.editor?.beginLiveInsert(liveTarget.value) ?? null) : null
   if (!live) {
     await ai.run(request)
     return
@@ -150,6 +178,19 @@ function openAsDocument(): void {
   showToast(t.value.ai.openedDoc, { key: 'ai' })
 }
 
+/** CSV-Ergebnis als Datei speichern (UTF-8 mit BOM und CRLF, damit Excel es direkt oeffnet). */
+function saveCsv(): void {
+  const text = ai.output.value.trim()
+  if (!text) return
+  const base = (store.activeTitle || t.value.doc.untitled).replace(/[\\/:*?"<>|]+/g, '-').trim()
+  downloadBlob(
+    `\ufeff${text.replace(/\r?\n/g, '\r\n')}\r\n`,
+    `${base}.csv`,
+    'text/csv;charset=utf-8',
+  )
+  showToast(t.value.ai.csvSaved, { key: 'ai' })
+}
+
 async function copyResult(): Promise<void> {
   try {
     await navigator.clipboard.writeText(ai.output.value)
@@ -161,6 +202,7 @@ async function copyResult(): Promise<void> {
 
 function focus(): void {
   if (mode.value === 'write') instructionInput.value?.focus()
+  else if (mode.value === 'csv') columnsInput.value?.focus()
 }
 
 watch(mode, () => nextTick(focus))
@@ -178,6 +220,7 @@ defineExpose({ focus })
       <UiSegmentedControl v-model="mode" size="sm" :label="t.ai.title" :options="modeOptions" />
       <span class="text-xs text-ink-3">{{ sourceLabel }}</span>
       <label
+        v-if="mode !== 'csv'"
         class="flex cursor-pointer items-center gap-1 text-xs text-ink-2"
         :title="t.ai.directTitle"
       >
@@ -218,6 +261,22 @@ defineExpose({ focus })
         @keydown.enter.meta.prevent="start"
         @keydown.esc.prevent="emit('close')"
       />
+      <label
+        v-else-if="mode === 'csv'"
+        class="flex min-w-40 flex-1 items-center gap-2 text-xs text-ink-2"
+      >
+        {{ t.ai.columns }}
+        <input
+          ref="columnsInput"
+          v-model="csvColumns"
+          type="text"
+          class="fr-input h-8 flex-1"
+          :placeholder="AI_CSV_COLUMNS"
+          :disabled="ai.running.value"
+          @keydown.enter.prevent="start"
+          @keydown.esc.prevent="emit('close')"
+        />
+      </label>
       <UiSelect
         v-else
         v-model="targetLanguage"
@@ -235,7 +294,9 @@ defineExpose({ focus })
         :title="t.ai.startTitle"
         @click="start"
       >
-        {{ mode === 'write' ? t.ai.startWrite : t.ai.startTranslate }}
+        {{
+          mode === 'write' ? t.ai.startWrite : mode === 'csv' ? t.ai.startCsv : t.ai.startTranslate
+        }}
       </UiButton>
       <UiButton v-else size="sm" variant="secondary" @click="ai.cancel()">
         {{ t.ai.cancel }}
@@ -245,7 +306,7 @@ defineExpose({ focus })
     <p v-if="tooLong" class="text-xs text-danger">{{ t.ai.tooLong(AI_MAX_CHARS) }}</p>
     <p v-else-if="errorText" class="text-xs text-danger" role="alert">{{ errorText }}</p>
 
-    <template v-if="direct">
+    <template v-if="liveMode">
       <p v-if="ai.running.value" class="text-xs text-ink-3" aria-live="polite">
         {{ t.ai.writing }}<span class="ai-cursor" aria-hidden="true" />
       </p>
@@ -258,10 +319,20 @@ defineExpose({ focus })
         aria-live="polite">{{ ai.output.value }}<span v-if="ai.running.value" class="ai-cursor" aria-hidden="true" /></pre>
       <p v-if="ai.truncated.value" class="text-xs text-ink-3">{{ t.ai.truncated }}</p>
       <div v-if="ai.hasResult.value" class="flex flex-wrap items-center gap-2">
-        <UiButton size="sm" variant="primary" :title="t.ai.insertTitle" @click="insertResult">
+        <UiButton v-if="mode === 'csv'" size="sm" variant="primary" @click="saveCsv">
+          {{ t.ai.saveCsv }}
+        </UiButton>
+        <UiButton
+          v-else
+          size="sm"
+          variant="primary"
+          :title="t.ai.insertTitle"
+          @click="insertResult"
+        >
           {{ selection.hasSelection ? t.ai.replaceSelection : t.ai.insert }}
         </UiButton>
         <UiButton
+          v-if="mode !== 'csv'"
           size="sm"
           variant="secondary"
           :title="t.ai.replaceDocTitle"

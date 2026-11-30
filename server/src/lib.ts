@@ -4,14 +4,15 @@
  * aus dem Hauptprojekt testen laesst (tests/aiProxyLib.spec.ts).
  */
 
-export type AiAction = 'write' | 'translate'
+export type AiAction = 'write' | 'translate' | 'csv'
 export type AiLocale = 'de' | 'en'
 
 export interface AiRequest {
   action: AiAction
   /** Ausgangstext (Auswahl oder ganzes Dokument); bei `write` optional leer. */
   text: string
-  /** Nur `write`: Anweisung an das Modell (z. B. "Kuerzer und freundlicher"). */
+  /** `write`: Anweisung an das Modell (z. B. "Kuerzer und freundlicher").
+   *  `csv`: gewuenschte Spalten (z. B. "Nr; Titel; Prompt"). */
   instruction: string
   /** Nur `translate`: Zielsprache als Name oder Code (z. B. "Englisch", "en"). */
   targetLanguage: string
@@ -39,7 +40,7 @@ export function parseAiRequest(body: unknown, limits: AiLimits = DEFAULT_LIMITS)
   if (!body || typeof body !== 'object') return { ok: false, error: 'Ungültiger Anfrage-Body' }
   const b = body as Record<string, unknown>
   const action = b.action
-  if (action !== 'write' && action !== 'translate') {
+  if (action !== 'write' && action !== 'translate' && action !== 'csv') {
     return { ok: false, error: 'Unbekannte Aktion' }
   }
   const text = str(b.text).replace(/\r\n/g, '\n')
@@ -56,6 +57,8 @@ export function parseAiRequest(body: unknown, limits: AiLimits = DEFAULT_LIMITS)
   if (action === 'translate') {
     if (text.trim() === '') return { ok: false, error: 'Kein Text zum Übersetzen' }
     if (targetLanguage === '') return { ok: false, error: 'Keine Zielsprache angegeben' }
+  } else if (action === 'csv') {
+    if (text.trim() === '') return { ok: false, error: 'Kein Text zum Umwandeln' }
   } else if (instruction === '' && text.trim() === '') {
     return { ok: false, error: 'Bitte eine Anweisung oder einen Text angeben' }
   }
@@ -70,6 +73,8 @@ export interface BuiltPrompt {
 }
 
 const LOCALE_NAME: Record<AiLocale, string> = { de: 'German', en: 'English' }
+/** Spalten, wenn der Nutzer keine angibt (Bild-Prompts). */
+export const DEFAULT_CSV_COLUMNS = 'Nr; Titel; Prompt; Negativ-Prompt'
 
 /**
  * Baut System- und Nutzer-Prompt. Der Nutzertext steht in einem eigenen Block,
@@ -84,6 +89,21 @@ export function buildPrompt(req: AiRequest): BuiltPrompt {
         'Preserve meaning, tone, line breaks, lists, Markdown and other formatting marks.',
         'Do not translate URLs, code or proper names. Do not add explanations.',
         'Output only the translation, nothing else.',
+      ].join(' '),
+      user: `<text>\n${req.text}\n</text>`,
+      effort: 'low',
+    }
+  }
+  if (req.action === 'csv') {
+    const columns = req.instruction || DEFAULT_CSV_COLUMNS
+    return {
+      system: [
+        'You convert free-form text inside a text editor into CSV.',
+        'The text in <text> contains one or more items, typically image prompts; some may have titles, notes or negative prompts.',
+        `Produce exactly these columns, in this order: ${columns}.`,
+        'Output rules: first line is the header row; one row per item; field separator ";" (semicolon); fields containing ";", double quotes or line breaks are wrapped in double quotes, with inner double quotes doubled (RFC 4180).',
+        'A column named like "Nr", "No", "#" or "Index" is a running number starting at 1. Leave cells empty when the text has no value for them. Do not invent, rewrite or translate the prompts.',
+        'Output only the CSV: no code fences, no explanations, no blank lines.',
       ].join(' '),
       user: `<text>\n${req.text}\n</text>`,
       effort: 'low',
