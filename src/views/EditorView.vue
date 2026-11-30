@@ -20,6 +20,8 @@ import { renderPdf } from '@/utils/exportPdf'
 import { writeSaveTarget } from '@/utils/saveFile'
 import { useSaveDialog } from '@/composables/useSaveDialog'
 import { isBackupFile, isHtmlFile, isImageFile, isTextFile, readFileAsText } from '@/utils/files'
+import { isPdfFile } from '@/utils/pdfText'
+import { useOpenPdf } from '@/composables/useOpenPdf'
 import { htmlFileToSource, textFileContent } from '@/utils/richText'
 import {
   handoffContent,
@@ -216,9 +218,13 @@ function toggleHelp(): void {
  * Verteilt abgelegte Dateien: Bilder ins Dokument, `.json`-Sicherungen
  * wiederherstellen, Text (.txt/.md/...) als neues Dokument oeffnen.
  */
+const { openPdf } = useOpenPdf()
 async function handleDroppedFiles(files: File[]): Promise<void> {
   for (const file of files) {
-    if (isImageFile(file)) {
+    if (AI_ENABLED && isPdfFile(file)) {
+      // PDF (nur KI-Version): Text auslesen und als Dokument oeffnen.
+      await openPdf(file)
+    } else if (isImageFile(file)) {
       const ok = await editorApi.value?.insertImageFile(file)
       if (ok) showToast(t.value.toolbar.imageToast, { key: 'image' })
       else showToast(t.value.toast.imageFailed, { type: 'error' })
@@ -510,7 +516,7 @@ useKeyboardShortcuts({
           />
         </svg>
         <p class="text-lg font-semibold text-ink">{{ t.drop.title }}</p>
-        <p class="mt-1 text-sm text-ink-3">{{ t.drop.hint }}</p>
+        <p class="mt-1 text-sm text-ink-3">{{ AI_ENABLED ? t.drop.hintPdf : t.drop.hint }}</p>
       </div>
     </div>
 
