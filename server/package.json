@@ -1,0 +1,20 @@
+{
+  "name": "kodini-texteditor-ai-proxy",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Kleiner Server-Proxy zwischen Texteditor und Anthropic API. Der API-Key liegt nur hier (Umgebungsvariable), nie im Frontend.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "tsc -p tsconfig.json && node dist/index.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.15",
+    "typescript": "^5.5.4"
+  }
+}

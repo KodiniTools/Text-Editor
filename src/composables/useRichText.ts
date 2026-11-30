@@ -656,6 +656,25 @@ export function useRichText({ editable, measure, onCursor, onSelection }: RichTe
     reportCursor()
   }
 
+  /**
+   * Markierter Text als reiner Text. Liegt die Auswahl gerade nicht im Feld
+   * (Fokus in einer Leiste), zaehlt die zuletzt gemerkte Auswahl.
+   */
+  function selectedText(): string {
+    const el = editable.value
+    const sel = window.getSelection()
+    if (
+      el &&
+      sel &&
+      sel.rangeCount > 0 &&
+      !sel.isCollapsed &&
+      el.contains(sel.getRangeAt(0).commonAncestorContainer)
+    ) {
+      return sel.toString()
+    }
+    return savedRange?.toString() ?? ''
+  }
+
   function deselect(): void {
     const sel = window.getSelection()
     sel?.removeAllRanges()
@@ -717,5 +736,6 @@ export function useRichText({ editable, measure, onCursor, onSelection }: RichTe
     toggleNumberedList,
     selectAll,
     deselect,
+    selectedText,
   }
 }

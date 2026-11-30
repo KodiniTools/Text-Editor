@@ -115,56 +115,72 @@ damit z. B. `Alt + 1` und `Strg + Shift + .` auch auf macOS und anderen Tastatur
 
 **Datei & Dokumente**
 
-| Kuerzel | Aktion |
-|---|---|
-| `Strg + M` | Neues Dokument |
-| `Strg + O` | Datei oeffnen (Import) |
-| `Strg + S` | Als `.txt` herunterladen |
-| `Strg + Shift + S` | Als PDF exportieren |
-| `Strg + P` | Als PDF / drucken (im Seitenformat) |
+| Kuerzel               | Aktion                                 |
+| --------------------- | -------------------------------------- |
+| `Strg + M`            | Neues Dokument                         |
+| `Strg + O`            | Datei oeffnen (Import)                 |
+| `Strg + S`            | Als `.txt` herunterladen               |
+| `Strg + Shift + S`    | Als PDF exportieren                    |
+| `Strg + P`            | Als PDF / drucken (im Seitenformat)    |
 | `Alt + 1` … `Alt + 9` | Zu Dokument 1–9 springen (9 = letztes) |
 
 **Bearbeiten & Suchen**
 
-| Kuerzel | Aktion |
-|---|---|
-| `Strg + Z` | Rueckgaengig |
-| `Strg + Y` / `Strg + Shift + Z` | Wiederholen |
-| `Strg + A` | Alles markieren |
-| `Strg + F` | Suchen & Ersetzen |
+| Kuerzel                         | Aktion                       |
+| ------------------------------- | ---------------------------- |
+| `Strg + Z`                      | Rueckgaengig                 |
+| `Strg + Y` / `Strg + Shift + Z` | Wiederholen                  |
+| `Strg + A`                      | Alles markieren              |
+| `Strg + F`                      | Suchen & Ersetzen            |
 | `Strg + G` / `Strg + Shift + G` | Weiter- / rueckwaerts suchen |
 
 **Format**
 
-| Kuerzel | Aktion |
-|---|---|
-| `Strg + B` | Fett |
-| `Strg + I` | Kursiv |
-| `Strg + U` | Unterstrichen |
-| `Strg + Shift + X` | Durchgestrichen |
-| `Strg + Shift + H` | Hervorheben (Highlight) |
-| `Strg + K` | Link einfuegen/bearbeiten |
-| `Strg + \` | Formatierung entfernen |
+| Kuerzel                                 | Aktion                             |
+| --------------------------------------- | ---------------------------------- |
+| `Strg + B`                              | Fett                               |
+| `Strg + I`                              | Kursiv                             |
+| `Strg + U`                              | Unterstrichen                      |
+| `Strg + Shift + X`                      | Durchgestrichen                    |
+| `Strg + Shift + H`                      | Hervorheben (Highlight)            |
+| `Strg + K`                              | Link einfuegen/bearbeiten          |
+| `Strg + \`                              | Formatierung entfernen             |
 | `Strg + Shift + .` / `Strg + Shift + ,` | Schrift vergroessern / verkleinern |
-| `Tab` | 2 Leerzeichen einfuegen |
+| `Tab`                                   | 2 Leerzeichen einfuegen            |
 
 **Absaetze & Listen**
 
-| Kuerzel | Aktion |
-|---|---|
-| `Strg + Alt + 0` | Normaler Text |
+| Kuerzel                      | Aktion                 |
+| ---------------------------- | ---------------------- |
+| `Strg + Alt + 0`             | Normaler Text          |
 | `Strg + Alt + 1` / `2` / `3` | Ueberschrift 1 / 2 / 3 |
-| `Strg + Shift + 9` | Zitat (blockquote) |
-| `Strg + Shift + 8` | Aufzaehlungsliste |
-| `Strg + Shift + 7` | Nummerierte Liste |
+| `Strg + Shift + 9`           | Zitat (blockquote)     |
+| `Strg + Shift + 8`           | Aufzaehlungsliste      |
+| `Strg + Shift + 7`           | Nummerierte Liste      |
 
 **Ansicht**
 
-| Kuerzel | Aktion |
-|---|---|
-| `Strg + Shift + F` | Fokus-Modus umschalten |
-| `Esc` | Suche / Fokus / Uebersicht schliessen |
-| `Strg + /` · `F1` | Tastenkuerzel-Uebersicht |
+| Kuerzel            | Aktion                                                                |
+| ------------------ | --------------------------------------------------------------------- |
+| `Strg + Shift + F` | Fokus-Modus umschalten                                                |
+| `Strg + Shift + K` | KI-Panel (Schreiben/Uebersetzen) ein-/ausblenden – nur wenn aktiviert |
+| `Esc`              | Suche / KI-Panel / Fokus / Uebersicht schliessen                      |
+| `Strg + /` · `F1`  | Tastenkuerzel-Uebersicht                                              |
+
+## KI-Funktionen (Schreiben & Uebersetzen) – optional
+
+Ueber den Knopf `KI` in der Werkzeugleiste (oder `Strg + Shift + K`) oeffnet sich ein Panel mit
+zwei Modi: **Schreiben** (eine Anweisung wirkt auf die Auswahl, das ganze Dokument oder schreibt
+bei leerem Dokument neu) und **Uebersetzen** (Auswahl oder Dokument in eine Zielsprache). Die
+Antwort streamt live und laesst sich einfuegen, als Dokument uebernehmen, als neues Dokument
+oeffnen oder kopieren; Einfuegen/Ersetzen sind normale Undo-Stufen.
+
+Die Funktion ist **standardmaessig aus** und erscheint nur, wenn das Frontend mit
+`VITE_AI_ENABLED=true` gebaut wird (siehe `.env.example`). Der Anthropic-API-Key liegt
+**ausschliesslich** beim kleinen Server-Proxy in [`server/`](server/README.md) als Umgebungsvariable;
+das Frontend ruft nur `POST /texteditor/api/ai` auf, das nginx an den Proxy durchreicht. Ohne
+aktivierte KI bleibt die App wie bisher eine reine Client-Anwendung ohne Server-Kommunikation.
+Modell-Standard: `claude-opus-5-5` (per `ANTHROPIC_MODEL` aenderbar).
 
 ## Installation & Start
 
@@ -248,14 +264,14 @@ scp KodiniSans-Regular.woff2 root@server:/var/www/kodinitools.com/public/fonts/
 `Switzer-Thin.woff2 … Switzer-Bold.woff2` werden also die Eintraege `Switzer Thin`, `Switzer
 Light`, … `Switzer Bold` in der Gruppe „Switzer". Der Dateiname bestimmt Familie und Schnitt:
 
-| Datei | Eintrag |
-|---|---|
-| `Switzer-Regular.woff2` | Switzer › Regular (400 normal) |
-| `Switzer-Bold.woff2` | Switzer › Bold (700 normal) |
+| Datei                      | Eintrag                            |
+| -------------------------- | ---------------------------------- |
+| `Switzer-Regular.woff2`    | Switzer › Regular (400 normal)     |
+| `Switzer-Bold.woff2`       | Switzer › Bold (700 normal)        |
 | `Switzer-BoldItalic.woff2` | Switzer › Bold Italic (700 kursiv) |
-| `Hind-SemiBold.woff2` | Hind › Semibold (600) |
-| `Ranade-Variable.woff2` | Ranade › Variable (100–900) |
-| `Tanker-Regular.woff2` | Tanker › Regular |
+| `Hind-SemiBold.woff2`      | Hind › Semibold (600)              |
+| `Ranade-Variable.woff2`    | Ranade › Variable (100–900)        |
+| `Tanker-Regular.woff2`     | Tanker › Regular                   |
 
 Erkannt werden `thin`, `extralight`, `light`, `regular`, `medium`, `semibold`, `bold`,
 `extrabold`, `black` (auch numerisch: `-300`), dazu `italic`/`oblique` und `VariableFont`.
@@ -382,7 +398,10 @@ passt zum Privacy-First-Ansatz (die Dokumente liegen ohnehin nur im `localStorag
 ## Deployment auf kodinitools.com
 
 Ziel-URL: **https://kodinitools.com/texteditor/** – Webroot: `/var/www/kodinitools.com/texteditor/`.
-Reine Client-App: **kein Node-Prozess, kein PM2, kein Port, kein Proxy** noetig.
+Reine Client-App: **kein Node-Prozess, kein PM2, kein Port, kein Proxy** noetig – ausser die
+optionalen KI-Funktionen sind aktiviert; dann laeuft zusaetzlich der Proxy aus `server/`
+(systemd-Unit `kodini-ai-proxy`, nur lokal auf Port 8787; Einrichtung in
+[`server/README.md`](server/README.md)).
 
 Der Unterpfad ist im Build fest verdrahtet (`base: '/texteditor/'` in `vite.config.ts`); der Router
 uebernimmt ihn automatisch via `import.meta.env.BASE_URL`. Ein Build fuer einen anderen Pfad
@@ -421,12 +440,12 @@ Voraussetzung: Node >= 18 auf dem Server (`node -v`).
 Ergebnis nach `/var/www/kodinitools.com/texteditor/`. Kein Nginx-Reload noetig, da sich nur
 statische Dateien aendern.
 
-| Option | Wirkung |
-|---|---|
-| `-n`, `--dry-run` | Baut und zeigt, was ausgeliefert wuerde – schreibt nichts ins Live-Verzeichnis |
-| `--help` | Kurzhilfe |
-| `BRANCH=... deploy.sh` | Anderen Branch statt `main` deployen |
-| `TARGET=... deploy.sh` | Anderes Zielverzeichnis (muss `/var/www/<site>/<tool>` sein) |
+| Option                 | Wirkung                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| `-n`, `--dry-run`      | Baut und zeigt, was ausgeliefert wuerde – schreibt nichts ins Live-Verzeichnis |
+| `--help`               | Kurzhilfe                                                                      |
+| `BRANCH=... deploy.sh` | Anderen Branch statt `main` deployen                                           |
+| `TARGET=... deploy.sh` | Anderes Zielverzeichnis (muss `/var/www/<site>/<tool>` sein)                   |
 
 Zwei eingebaute Sicherungen:
 

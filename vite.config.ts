@@ -156,6 +156,13 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  // Entwicklung: KI-Anfragen an den lokalen Proxy (server/, Port 8787) weiterreichen,
+  // so wie es nginx auf dem VPS tut. Ohne laufenden Proxy antwortet er mit 5xx.
+  server: {
+    proxy: {
+      '/texteditor/api/': { target: 'http://127.0.0.1:8787', changeOrigin: false },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,
