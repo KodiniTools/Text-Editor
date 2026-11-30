@@ -118,6 +118,31 @@ export interface RenderedPages {
   pages: HTMLElement[]
   widthPx: number
   heightPx: number
+  /** Inhaltsversatz je Seite in px (ganze Zeilen; siehe paginateByLines). */
+  pageStepPx: number
+}
+
+/**
+ * Sichtbarer Ausschnitt eines Bildes auf einer Seite, in Fenster-px (relativ
+ * zum Inhaltsbereich der Seite). Ein Bild, das ueber den unteren Rand hinaus-
+ * reicht, wird exakt an der Seitengrenze (`windowH`) abgeschnitten -- auch dann,
+ * wenn das Fenster des PDF-Exports darunter noch einen Zuschlag fuer Unterlaengen
+ * hat (bottomBleedPx). Sonst zeigte die Export-Seite ein paar Bild-Pixel mehr als
+ * die Vorschau. `null`, wenn das Bild diese Seite nicht beruehrt.
+ */
+export function pageImageClip(
+  img: Pick<PageImage, 'x' | 'y' | 'w' | 'h'>,
+  pageTop: number,
+  windowH: number,
+): { left: number; top: number; width: number; height: number } | null {
+  if (img.w <= 0 || img.h <= 0) return null
+  if (img.y + img.h <= pageTop || img.y >= pageTop + windowH) return null
+  const top = img.y - pageTop
+  // Ueber den oberen Rand hinausragende Bilder beginnen beim Fenster (top < 0);
+  // sichtbar ist nur, was zwischen 0 und windowH liegt.
+  const visTop = Math.max(0, top)
+  const visBottom = Math.min(windowH, top + img.h)
+  return { left: img.x, top: visTop, width: img.w, height: visBottom - visTop }
 }
 
 function applyTypography(el: HTMLElement, t: PageTypography): void {
@@ -256,7 +281,8 @@ export function buildPages(opts: PageRenderOptions, bottomBleedPx = 0): Rendered
     // Fenster (overflow: hidden) beschnitten -- wie ein Bild am Seitenrand.
     const pageTop = i * pageStepPx
     for (const img of images) {
-      if (img.y + img.h <= pageTop || img.y >= pageTop + windowH) continue
+      const clip = pageImageClip(img, pageTop, windowH)
+      if (!clip) continue
       const el = document.createElement('img')
       el.src = img.src
       el.draggable = false
@@ -274,11 +300,24 @@ export function buildPages(opts: PageRenderOptions, bottomBleedPx = 0): Rendered
         a.appendChild(el)
       }
       frame.style.position = 'absolute'
-      frame.style.left = `${img.x}px`
-      frame.style.top = `${img.y - pageTop}px`
       frame.style.width = `${img.w}px`
       frame.style.height = `${img.h}px`
-      windowEl.appendChild(frame)
+      // Beschnitt-Rahmen: zeigt nur den Teil des Bildes, der auf DIESE Seite
+      // gehoert (am unteren Rand exakt an der Seitengrenze, nicht erst am
+      // Fensterrand inkl. Zuschlag). Das Bild selbst behaelt seine volle Groesse
+      // und wird nur verschoben -- so bleibt es unverzerrt, und der Fortsatz auf
+      // der Folgeseite schliesst nahtlos an (wie in der Vorschau).
+      const clipEl = document.createElement('div')
+      clipEl.style.position = 'absolute'
+      clipEl.style.left = `${clip.left}px`
+      clipEl.style.top = `${clip.top}px`
+      clipEl.style.width = `${clip.width}px`
+      clipEl.style.height = `${clip.height}px`
+      clipEl.style.overflow = 'hidden'
+      frame.style.left = '0'
+      frame.style.top = `${img.y - pageTop - clip.top}px`
+      clipEl.appendChild(frame)
+      windowEl.appendChild(clipEl)
     }
 
     page.appendChild(windowEl)
@@ -286,5 +325,5 @@ export function buildPages(opts: PageRenderOptions, bottomBleedPx = 0): Rendered
     pages.push(page)
   }
 
-  return { root, pages, widthPx, heightPx }
+  return { root, pages, widthPx, heightPx, pageStepPx }
 }

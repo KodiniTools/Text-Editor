@@ -10,6 +10,7 @@ import {
   DEFAULT_MARGIN_MM,
   mmToPx,
   pageLineStepPx,
+  type PageImage,
   type PageRenderOptions,
 } from './renderPages'
 import { downloadBlob } from './files'
@@ -107,6 +108,41 @@ function collectPageLinks(page: HTMLElement, mmPerPx: number): PdfLinkArea[] {
   return pdfLinkAreas(anchors, clip, mmPerPx)
 }
 
+/**
+ * Teile der weissen Kopf-Blende (siehe renderPdf), die NICHT uebermalt werden
+ * duerfen, weil dort ein Bild liegt: Rechtecke in Seiten-px. Ein Bild, das ueber
+ * den Seitenumbruch laeuft, beginnt auf der Folgeseite direkt am Inhaltsrand --
+ * die Blende wuerde sonst einen weissen Streifen hineinmalen. Da Bilder in den
+ * Seiten ueber dem Text liegen, ist unter ihnen auch kein Unterlaengen-Leck zu
+ * verdecken.
+ */
+export function maskImageCutouts(
+  images: readonly Pick<PageImage, 'x' | 'y' | 'w' | 'h'>[],
+  pageTop: number,
+  marginPx: number,
+  contentW: number,
+  maskPx: number,
+): PxRect[] {
+  const out: PxRect[] = []
+  if (maskPx <= 0) return out
+  for (const img of images) {
+    if (img.w <= 0 || img.h <= 0) continue
+    // Schnitt von Bild und Blende (beide content-relativ), dann in Seiten-px.
+    const left = Math.max(0, img.x)
+    const right = Math.min(contentW, img.x + img.w)
+    const top = Math.max(pageTop, img.y)
+    const bottom = Math.min(pageTop + maskPx, img.y + img.h)
+    if (right <= left || bottom <= top) continue
+    out.push({
+      left: marginPx + left,
+      top: marginPx + (top - pageTop),
+      width: right - left,
+      height: bottom - top,
+    })
+  }
+  return out
+}
+
 /** Ergebnis der PDF-Erzeugung: das Dokument als Blob plus Seitenzahl. */
 export interface PdfResult {
   blob: Blob
@@ -151,7 +187,7 @@ export async function renderPdf(opts: PdfExportOptions): Promise<PdfResult> {
   const bleedPx = Math.min(5, leadingHalf)
   const maskPx = Math.min(5, leadingHalf)
 
-  const { root, pages, widthPx, heightPx } = buildPages(opts, bleedPx)
+  const { root, pages, widthPx, heightPx, pageStepPx } = buildPages(opts, bleedPx)
   const marginMm = opts.marginMm ?? DEFAULT_MARGIN_MM
   const marginPx = Math.round(mmToPx(marginMm))
   const contentW = widthPx - 2 * marginPx
@@ -197,6 +233,22 @@ export async function renderPdf(opts: PdfExportOptions): Promise<PdfResult> {
           ctx.drawImage(raster, 0, 0)
           ctx.fillStyle = '#ffffff'
           ctx.fillRect(marginPx * scale, marginPx * scale, contentW * scale, maskPx * scale)
+          // Bilder, die am Seitenkopf liegen (ueber den Umbruch laufen), aus der
+          // Blende wieder herstellen -- sonst bekaemen sie einen weissen Streifen.
+          const cutouts = maskImageCutouts(
+            opts.images ?? [],
+            i * pageStepPx,
+            marginPx,
+            contentW,
+            maskPx,
+          )
+          for (const r of cutouts) {
+            const sx = r.left * scale
+            const sy = r.top * scale
+            const sw = r.width * scale
+            const sh = r.height * scale
+            ctx.drawImage(raster, sx, sy, sw, sh, sx, sy, sw, sh)
+          }
           img = canvas.toDataURL('image/png')
         } else {
           img = raster.toDataURL('image/png')
