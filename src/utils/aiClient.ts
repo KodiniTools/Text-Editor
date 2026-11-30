@@ -4,11 +4,12 @@
  * Proxy. Abbruch über AbortSignal; Fehler kommen als AiError mit `code`.
  */
 
-export type AiAction = 'write' | 'translate'
+export type AiAction = 'write' | 'translate' | 'csv'
 
 export interface AiRequest {
   action: AiAction
   text: string
+  /** `write`: Anweisung; `csv`: gewuenschte Spalten. */
   instruction?: string
   targetLanguage?: string
   locale: 'de' | 'en'

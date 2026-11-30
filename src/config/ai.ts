@@ -12,6 +12,9 @@ export const AI_ENDPOINT: string =
 /** Obergrenze für den gesendeten Text (muss zu AI_MAX_CHARS des Proxys passen). */
 export const AI_MAX_CHARS = 40_000
 
+/** Standardspalten fuer den CSV-Modus (Bild-Prompts); muss zu server/src/lib.ts passen. */
+export const AI_CSV_COLUMNS = 'Nr; Titel; Prompt; Negativ-Prompt'
+
 /** Zielsprachen für „Übersetzen“ (Anzeige in der jeweiligen Sprache selbst). */
 export const AI_TARGET_LANGUAGES: readonly { value: string; label: string }[] = [
   { value: 'Deutsch', label: 'Deutsch' },
