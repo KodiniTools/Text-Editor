@@ -1,18 +1,15 @@
 /**
- * Globale Navigation zur Laufzeit laden.
+ * Globale Navigation nachladen, falls SSI sie nicht eingesetzt hat.
  *
- * Der Editor wird unter https://kodinitools.com/texteditor/ ausgeliefert; die
- * gemeinsame Navigation der Website liegt serverseitig unter
- * /var/www/kodinitools.com/partials/nav.html -- per HTTP erreichbar unter
- * /partials/nav.html (wurzel-relativ, gleiche Origin wie /public/... ).
+ * Der Editor wird unter https://kodinitools.com/texteditor/ ausgeliefert. Wie in den
+ * anderen Tools setzt nginx die gemeinsame Navigation per SSI in den Slot
+ * #global-nav-slot ein (`<!--#include virtual="/partials/nav.html" -->`); bei
+ * ?lang=en liefert nginx die englische Fassung nav.en.html.
  *
- * index.html backt eine Kopie des Partials in den Slot #global-nav-slot ein: sie
- * ist sofort sichtbar (schneller First Paint) und funktioniert offline. Diese
- * Funktion holt anschliessend die AKTUELLE nav.html vom Server und ersetzt damit
- * den Slot -- so stimmt die Navigation immer mit der uebrigen Website ueberein,
- * ohne dass der Editor dafuer neu gebaut werden muss. Schlaegt der Abruf fehl
- * (offline, nicht erreichbar, falsche Antwort), bleibt die eingebackene Kopie
- * unveraendert stehen.
+ * Wo SSI nicht aktiv ist (Vite-Dev-Server, eine Installation ohne SSI), bleibt im
+ * Slot nur der Kommentar stehen. Dann holt diese Funktion /partials/nav.html (bei
+ * englischer Seite mit ?lang=en) vom Server und setzt sie ein. Schlaegt der Abruf
+ * fehl (offline, nicht erreichbar, falsche Antwort), bleibt der Slot unveraendert.
  */
 
 /** Wurzel-relative URL des Server-Partials (NICHT unter /texteditor/). */
@@ -23,17 +20,21 @@ const NAV_URL = '/partials/nav.html'
 const NAV_MARKER = 'global-nav'
 
 /**
- * Holt /partials/nav.html und ersetzt bei Erfolg den Inhalt des Nav-Slots.
- * Fehler werden bewusst verschluckt -- der eingebackene Fallback bleibt dann
- * stehen. Laeuft nur im Browser (kein Effekt in SSR/Tests ohne DOM/fetch).
+ * Holt /partials/nav.html (englische Seite: ?lang=en) und setzt sie in den
+ * Nav-Slot, sofern SSI ihn nicht schon gefuellt hat. Fehler werden bewusst
+ * verschluckt -- der Slot bleibt dann unveraendert. Laeuft nur im Browser (kein
+ * Effekt in SSR/Tests ohne DOM/fetch).
  */
 export async function loadGlobalNav(): Promise<void> {
   if (typeof document === 'undefined' || typeof fetch === 'undefined') return
   const slot = document.getElementById('global-nav-slot')
   if (!slot) return
+  // SSI hat die Navigation schon eingesetzt -> nichts zu tun (kein doppeltes Skript).
+  if (slot.querySelector('.' + NAV_MARKER)) return
+  const url = document.documentElement.lang === 'en' ? `${NAV_URL}?lang=en` : NAV_URL
   try {
     // no-store: immer die aktuelle Fassung vom Server, nichts aus dem Cache.
-    const res = await fetch(NAV_URL, { cache: 'no-store', credentials: 'omit' })
+    const res = await fetch(url, { cache: 'no-store', credentials: 'omit' })
     if (!res.ok) return
     const html = await res.text()
     // Nur uebernehmen, wenn es wirklich die Navigation ist (kein index.html-

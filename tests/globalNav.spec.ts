@@ -11,7 +11,8 @@ function response(body: string, ok = true): Response {
   } as unknown as Response
 }
 
-const FALLBACK = '<nav class="global-nav">EINGEBACKEN</nav>'
+/** Slot, in dem SSI nicht aktiv war: nur der Include-Kommentar steht drin. */
+const FALLBACK = '<!--#include virtual="/partials/nav.html" -->'
 const LIVE = '<nav class="global-nav">LIVE-SERVER</nav>'
 
 beforeEach(() => {
@@ -20,7 +21,9 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   document.body.innerHTML = ''
+  document.documentElement.removeAttribute('lang')
 })
 
 describe('loadGlobalNav', () => {
@@ -32,7 +35,24 @@ describe('loadGlobalNav', () => {
     await loadGlobalNav()
     const slot = document.getElementById('global-nav-slot')!
     expect(slot.innerHTML).toContain('LIVE-SERVER')
-    expect(slot.innerHTML).not.toContain('EINGEBACKEN')
+    expect(slot.innerHTML).not.toContain('#include')
+  })
+
+  it('laesst eine per SSI eingesetzte Navigation stehen und laedt nichts', async () => {
+    document.body.innerHTML = '<div id="global-nav-slot"><nav class="global-nav">SSI</nav></div>'
+    const fetchMock = vi.fn(() => Promise.resolve(response(LIVE)))
+    vi.stubGlobal('fetch', fetchMock)
+    await loadGlobalNav()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(document.getElementById('global-nav-slot')!.innerHTML).toContain('SSI')
+  })
+
+  it('holt auf englischen Seiten die englische Navigation', async () => {
+    document.documentElement.lang = 'en'
+    const fetchMock = vi.fn(() => Promise.resolve(response(LIVE)))
+    vi.stubGlobal('fetch', fetchMock)
+    await loadGlobalNav()
+    expect(fetchMock).toHaveBeenCalledWith('/partials/nav.html?lang=en', expect.any(Object))
   })
 
   it('holt das wurzel-relative Server-Partial', async () => {
@@ -48,7 +68,7 @@ describe('loadGlobalNav', () => {
       vi.fn(() => Promise.reject(new Error('offline'))),
     )
     await loadGlobalNav()
-    expect(document.getElementById('global-nav-slot')!.innerHTML).toContain('EINGEBACKEN')
+    expect(document.getElementById('global-nav-slot')!.innerHTML).toContain('#include')
   })
 
   it('behaelt den Fallback bei HTTP-Fehler', async () => {
@@ -57,7 +77,7 @@ describe('loadGlobalNav', () => {
       vi.fn(() => Promise.resolve(response('<h1>500</h1>', false))),
     )
     await loadGlobalNav()
-    expect(document.getElementById('global-nav-slot')!.innerHTML).toContain('EINGEBACKEN')
+    expect(document.getElementById('global-nav-slot')!.innerHTML).toContain('#include')
   })
 
   it('uebernimmt keine SPA-Fallback-/Fehlerseite ohne Navigations-Kennung', async () => {
@@ -66,7 +86,7 @@ describe('loadGlobalNav', () => {
       vi.fn(() => Promise.resolve(response('<!doctype html><div id="app"></div>'))),
     )
     await loadGlobalNav()
-    expect(document.getElementById('global-nav-slot')!.innerHTML).toContain('EINGEBACKEN')
+    expect(document.getElementById('global-nav-slot')!.innerHTML).toContain('#include')
   })
 
   it('tauscht erst nach DOMContentLoaded (keine doppelten Nav-Listener)', async () => {
@@ -78,7 +98,7 @@ describe('loadGlobalNav', () => {
     const done = loadGlobalNav()
     await new Promise((r) => setTimeout(r, 0))
     const slot = document.getElementById('global-nav-slot')!
-    expect(slot.innerHTML).toContain('EINGEBACKEN')
+    expect(slot.innerHTML).toContain('#include')
     state.mockReturnValue('interactive')
     document.dispatchEvent(new Event('DOMContentLoaded'))
     await done

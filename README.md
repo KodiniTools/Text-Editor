@@ -308,12 +308,13 @@ weiterhin in `CUSTOM_FONTS` in [`src/config/fonts.ts`](src/config/fonts.ts) ein 
 Die Seite laeuft unter der globalen KodiniTools-Navigation (Eintrag unter **Tools**), mit dem
 gemeinsamen Footer und dem DSGVO-Cookie-Banner samt Google Consent Mode v2.
 
-- Die Bausteine liegen als eigene Dateien unter [`partials/`](partials/) (`nav.html`,
-  `footer.html`; seit 20.11.2026 ohne Cookie-Banner und Consent Mode, da KodiniTools kein Tracking einsetzt).
-- Ein kleiner Vite-Schritt (`injectPartials` in `vite.config.ts`) bindet sie beim Build ueber
-  Platzhalter `<!--INJECT:name-->` direkt in `index.html` ein. `dist/` bleibt damit
-  **selbsttragend** – kein SSI, kein zusaetzlicher Request. Zum Aktualisieren die Datei unter
-  `partials/` ersetzen und neu bauen.
+- Navigation und Footer setzt nginx per SSI ein, wie in den anderen Tools:
+  `<!--#include virtual="/partials/nav.html" -->` und `.../footer.html` in `index.html`.
+  Quelle ist Kodinitools-Home (`public/partials/`); bei `?lang=en` liefert nginx die englischen
+  Fassungen `nav.en.html`/`footer.en.html` (Home `docs/SSI_PARTIALS_EN.md`). Es gibt keine
+  eigenen Kopien mehr im Repo.
+- Ohne SSI (Vite-Dev-Server, Installation ohne `ssi on`) laedt `loadGlobalNav()`
+  (`src/utils/globalNav.ts`) die Navigation zur Laufzeit nach; der Footer fehlt dann.
 - **Layout**: `index.html` ist eine App-Shell (Flex-Spalte) – Navigation oben, Editor in der
   Mitte (fuellt den Platz), Footer unten. Die Seite selbst scrollt nicht; gescrollt wird im
   Editor.
