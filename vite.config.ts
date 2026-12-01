@@ -1,6 +1,5 @@
 /// <reference types="vitest" />
 import { fileURLToPath, URL } from 'node:url'
-import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -60,26 +59,6 @@ function localizedIndexHtml(): Plugin {
 }
 
 /**
- * Bindet die globalen Seiten-Bausteine (Navigation, Footer, Cookie-Banner,
- * Consent-Mode) beim Build direkt in index.html ein. Dadurch bleibt dist/
- * selbsttragend -- kein SSI, kein zusaetzlicher Request zur Laufzeit --, waehrend
- * die Bausteine als eigene Dateien unter partials/ pflegbar bleiben.
- *
- * Ersetzt Platzhalter der Form <!--INJECT:name--> durch partials/name.html.
- */
-function injectPartials(): Plugin {
-  return {
-    name: 'inject-partials',
-    transformIndexHtml(html) {
-      return html.replace(/<!--INJECT:([a-z-]+)-->/g, (_match, name: string) => {
-        const file = fileURLToPath(new URL(`./partials/${name}.html`, import.meta.url))
-        return readFileSync(file, 'utf8')
-      })
-    },
-  }
-}
-
-/**
  * Basispfad der Auslieferung. Standard /texteditor/ (https://kodinitools.com/texteditor/).
  * Eine zweite, private Installation (z. B. mit KI-Funktionen und Passwortschutz)
  * baut mit VITE_BASE_PATH=/texteditor-ki/ -- deploy.sh setzt die Variable aus
@@ -96,7 +75,6 @@ export default defineConfig({
   base: BASE,
   plugins: [
     vue(),
-    injectPartials(),
     localizedIndexHtml(),
     /**
      * PWA / Offline. Erzeugt einen Service Worker, der die App-Shell und alle

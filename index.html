@@ -180,12 +180,12 @@
   </head>
   <body>
     <!--
-      Globale Navigation. Der eingebackene Partial (vendored) dient als sofort
-      sichtbarer Offline-Fallback; zur Laufzeit ersetzt loadGlobalNav() den Inhalt
-      dieses Slots durch die AKTUELLE /partials/nav.html vom Live-Server, damit die
-      Navigation immer mit der Website uebereinstimmt (siehe src/utils/globalNav.ts).
+      Globale Navigation per SSI (wie in den anderen Tools): nginx setzt die aktuelle
+      /partials/nav.html ein, bei ?lang=en die englische nav.en.html. Ist SSI nicht
+      aktiv (Vite-Dev, Installation ohne SSI), laedt loadGlobalNav() sie zur Laufzeit
+      nach (siehe src/utils/globalNav.ts).
     -->
-    <div id="global-nav-slot"><!--INJECT:nav--></div>
+    <div id="global-nav-slot"><!--#include virtual="/partials/nav.html" --></div>
 
     <!--
       Statisches Skelett (Prerender): sofort sichtbarer, crawlbarer Inhalt und
@@ -232,8 +232,8 @@
       </main>
     </noscript>
 
-    <!-- Globaler Footer -->
-    <!--INJECT:footer-->
+    <!-- Globaler Footer per SSI (bei ?lang=en footer.en.html, siehe Home docs/SSI_PARTIALS_EN.md) -->
+    <!--#include virtual="/partials/footer.html" -->
 
     <script type="module" src="/src/main.ts"></script>
   </body>

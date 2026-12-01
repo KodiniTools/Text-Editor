@@ -12,7 +12,10 @@ describe('ohne Tracking', () => {
     expect(html).not.toMatch(/INJECT:(consent-mode|cookie-banner)|googletagmanager|gtag/)
   })
 
-  it('Footer verweist nicht mehr auf Cookie-Einstellungen', () => {
-    expect(read('partials/footer.html')).not.toMatch(/CookieConsent|cookieSettings/)
+  it('Navigation und Footer kommen per SSI vom Server (keine eigenen Kopien)', () => {
+    const html = read('index.html')
+    expect(html).toContain('<!--#include virtual="/partials/nav.html" -->')
+    expect(html).toContain('<!--#include virtual="/partials/footer.html" -->')
+    expect(html).not.toMatch(/INJECT:/)
   })
 })
