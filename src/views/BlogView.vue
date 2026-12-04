@@ -54,7 +54,7 @@ const blogCards = computed(() => {
             <img
               v-if="article.image"
               :src="article.image"
-              alt=""
+              :alt="article.title"
               width="640"
               height="360"
               loading="lazy"
