@@ -1,0 +1,298 @@
+/* ==========================================================================
+   Hellgold-Buttons (einheitlich mit kodinitools.com, Home #568 / Alarmtool #119)
+   --------------------------------------------------------------------------
+   Dunkel: Hellgold-Verlauf, Schrift #2a1a04.
+   Hell:   Hellgold-Verlauf, weisse Schrift mit geschlossener 1-px-Kontur #2a1a04
+           (WCAG 2.2, Definition „contrast ratio“, Note 5), Rahmen #7a5218.
+   Kontraste stehen in tests/buttonsGold.spec.ts.
+   Die Verlaeufe enthalten var(): sie sind deshalb in beiden Bloecken deklariert.
+   ========================================================================== */
+
+:root {
+  --btn-gold-1: #f1deba;
+  --btn-gold-2: #e3c798;
+  --btn-gold-3: #d3ab6f;
+  --btn-gold-hover-1: #e6cca0;
+  --btn-gold-hover-2: #d8b37a;
+  --btn-gold-hover-3: #cc9e5c;
+  --btn-gold-active-1: #d8b37a;
+  --btn-gold-active-2: #d0a464;
+  --btn-gold-active-3: #cc9e5c;
+  --btn-gold-bg: linear-gradient(
+    180deg,
+    var(--btn-gold-1) 0%,
+    var(--btn-gold-2) 45%,
+    var(--btn-gold-3) 100%
+  );
+  --btn-gold-bg-hover: linear-gradient(
+    180deg,
+    var(--btn-gold-hover-1) 0%,
+    var(--btn-gold-hover-2) 45%,
+    var(--btn-gold-hover-3) 100%
+  );
+  --btn-gold-bg-active: linear-gradient(
+    180deg,
+    var(--btn-gold-active-1) 0%,
+    var(--btn-gold-active-2) 50%,
+    var(--btn-gold-active-3) 100%
+  );
+  --btn-gold-ink: #2a1a04;
+  --btn-gold-text: #2a1a04;
+  --btn-gold-contour: none;
+  --btn-gold-icon-contour: none;
+  --btn-gold-border: #d3ab6f;
+  --btn-gold-focus: #f1deba;
+  --btn-gold-shadow: 0 6px 20px rgba(212, 162, 87, 0.22);
+  --btn-gold-shadow-active: inset 0 2px 4px rgba(42, 26, 4, 0.28);
+  --btn-gold-disabled-bg: #3a3324;
+  --btn-gold-disabled-text: #cbbd9c;
+  --btn-gold-disabled-border: #6f6045;
+}
+
+:root[data-theme='light'],
+.light-theme {
+  --btn-gold-1: #f7e8c9;
+  --btn-gold-2: #ecd6ae;
+  --btn-gold-3: #dcba85;
+  --btn-gold-hover-1: #efdcb6;
+  --btn-gold-hover-2: #e0c290;
+  --btn-gold-hover-3: #d2a96b;
+  --btn-gold-active-1: #e0c290;
+  --btn-gold-active-2: #d2a96b;
+  --btn-gold-active-3: #cc9e5c;
+  --btn-gold-bg: linear-gradient(
+    180deg,
+    var(--btn-gold-1) 0%,
+    var(--btn-gold-2) 45%,
+    var(--btn-gold-3) 100%
+  );
+  --btn-gold-bg-hover: linear-gradient(
+    180deg,
+    var(--btn-gold-hover-1) 0%,
+    var(--btn-gold-hover-2) 45%,
+    var(--btn-gold-hover-3) 100%
+  );
+  --btn-gold-bg-active: linear-gradient(
+    180deg,
+    var(--btn-gold-active-1) 0%,
+    var(--btn-gold-active-2) 50%,
+    var(--btn-gold-active-3) 100%
+  );
+  --btn-gold-ink: #2a1a04;
+  --btn-gold-text: #ffffff;
+  --btn-gold-contour:
+    1px 0 0 var(--btn-gold-ink), -1px 0 0 var(--btn-gold-ink), 0 1px 0 var(--btn-gold-ink),
+    0 -1px 0 var(--btn-gold-ink), 1px 1px 0 var(--btn-gold-ink), -1px 1px 0 var(--btn-gold-ink),
+    1px -1px 0 var(--btn-gold-ink), -1px -1px 0 var(--btn-gold-ink);
+  --btn-gold-icon-contour: drop-shadow(1px 0 0 var(--btn-gold-ink))
+    drop-shadow(-1px 0 0 var(--btn-gold-ink)) drop-shadow(0 1px 0 var(--btn-gold-ink))
+    drop-shadow(0 -1px 0 var(--btn-gold-ink));
+  --btn-gold-border: #7a5218;
+  --btn-gold-focus: #0058a0;
+  --btn-gold-shadow: 0 2px 8px rgba(122, 82, 24, 0.22);
+  --btn-gold-shadow-active: inset 0 2px 4px rgba(42, 26, 4, 0.28);
+  --btn-gold-disabled-bg: #ece4d0;
+  --btn-gold-disabled-text: #5c4a2c;
+  --btn-gold-disabled-border: #8a7a5c;
+}
+
+/* Alle gefuellten Aktions-Buttons. :is() gibt allen Eintraegen dieselbe
+   Spezifitaet (0,3,0), damit die Regeln aus landing.css, features.css und den
+   scoped Styles von UiButton/UiIconButton nicht dazwischenfunken. */
+:is(
+  .landing-page .btn-primary,
+  .landing-page .landing-header .nav-link-editor,
+  .features-page .toc-cta,
+  #app .ui-button--primary,
+  #app .ui-icon-button--primary,
+  #modal-portal .ui-button--primary,
+  #modal-portal .ui-icon-button--primary
+) {
+  background-color: var(--btn-gold-2);
+  background-image: var(--btn-gold-bg);
+  color: var(--btn-gold-text);
+  text-shadow: var(--btn-gold-contour);
+  border: 1px solid var(--btn-gold-border);
+  box-shadow: var(--btn-gold-shadow);
+  transition:
+    background-color var(--ds-duration) var(--ds-ease),
+    box-shadow var(--ds-duration) var(--ds-ease);
+}
+
+:is(
+    .landing-page .btn-primary,
+    .landing-page .landing-header .nav-link-editor,
+    .features-page .toc-cta,
+    #app .ui-button--primary,
+    #app .ui-icon-button--primary,
+    #modal-portal .ui-button--primary,
+    #modal-portal .ui-icon-button--primary
+  )
+  svg {
+  filter: var(--btn-gold-icon-contour);
+}
+
+:is(
+    .landing-page .btn-primary,
+    .landing-page .landing-header .nav-link-editor,
+    .features-page .toc-cta,
+    #app .ui-button--primary,
+    #app .ui-icon-button--primary,
+    #modal-portal .ui-button--primary,
+    #modal-portal .ui-icon-button--primary
+  ):is(:hover, :focus-visible):not(:disabled, [aria-disabled='true']) {
+  background-color: var(--btn-gold-hover-2);
+  background-image: var(--btn-gold-bg-hover);
+  color: var(--btn-gold-text);
+}
+
+:is(
+    .landing-page .btn-primary,
+    .landing-page .landing-header .nav-link-editor,
+    .features-page .toc-cta,
+    #app .ui-button--primary,
+    #app .ui-icon-button--primary,
+    #modal-portal .ui-button--primary,
+    #modal-portal .ui-icon-button--primary
+  ):active:not(:disabled, [aria-disabled='true']) {
+  background-color: var(--btn-gold-active-2);
+  background-image: var(--btn-gold-bg-active);
+  box-shadow: var(--btn-gold-shadow-active);
+}
+
+/* Fokus: 3-px-Ring mit 3 px Abstand, hebt sich von Seite und Goldflaeche ab. */
+:is(
+  .landing-page .btn-primary,
+  .landing-page .landing-header .nav-link-editor,
+  .features-page .toc-cta,
+  #app .ui-button--primary,
+  #app .ui-icon-button--primary,
+  #modal-portal .ui-button--primary,
+  #modal-portal .ui-icon-button--primary
+):focus-visible {
+  outline: 3px solid var(--btn-gold-focus);
+  outline-offset: 3px;
+  box-shadow: var(--btn-gold-shadow);
+}
+
+/* Deaktiviert: flach, gestrichelter Rahmen, ohne Kontur, nicht nur ueber Opazitaet. */
+:is(
+  .landing-page .btn-primary,
+  .landing-page .landing-header .nav-link-editor,
+  .features-page .toc-cta,
+  #app .ui-button--primary,
+  #app .ui-icon-button--primary,
+  #modal-portal .ui-button--primary,
+  #modal-portal .ui-icon-button--primary
+):is(:disabled, [aria-disabled='true']) {
+  opacity: 1;
+  background-color: var(--btn-gold-disabled-bg);
+  background-image: none;
+  color: var(--btn-gold-disabled-text);
+  text-shadow: none;
+  border: 1px dashed var(--btn-gold-disabled-border);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+:is(
+    .landing-page .btn-primary,
+    .landing-page .landing-header .nav-link-editor,
+    .features-page .toc-cta,
+    #app .ui-button--primary,
+    #app .ui-icon-button--primary,
+    #modal-portal .ui-button--primary,
+    #modal-portal .ui-icon-button--primary
+  ):is(:disabled, [aria-disabled='true'])
+  svg {
+  filter: none;
+}
+
+/* Touch-Ziele: Seiten-CTAs immer 44 px, kompakte App-Buttons bei Touch-Bedienung. */
+:is(.landing-page .btn-primary, .features-page .toc-cta) {
+  min-height: 44px;
+}
+
+@media (pointer: coarse) {
+  :is(
+    .landing-page .landing-header .nav-link-editor,
+    #app .ui-button--primary,
+    #modal-portal .ui-button--primary
+  ) {
+    min-height: 44px;
+  }
+
+  :is(#app .ui-icon-button--primary, #modal-portal .ui-icon-button--primary) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Aktiver Sprachknopf der globalen Navigation. Doppelte ID + !important, weil
+   style.css allen Partial-Elementen die Textfarbe per !important setzt. */
+#global-nav-slot#global-nav-slot .global-nav .global-nav-lang-btn.active {
+  background-color: var(--btn-gold-2) !important;
+  background-image: var(--btn-gold-bg) !important;
+  color: var(--btn-gold-text) !important;
+  text-shadow: var(--btn-gold-contour);
+  border-color: var(--btn-gold-border) !important;
+}
+
+#global-nav-slot#global-nav-slot .global-nav .global-nav-lang-btn.active:hover {
+  background-image: var(--btn-gold-bg-hover) !important;
+}
+
+/* Windows-Kontrastmodus: Systemfarben, Kontur aus, Rahmen sichtbar. */
+@media (forced-colors: active) {
+  :is(
+    .landing-page .btn-primary,
+    .landing-page .landing-header .nav-link-editor,
+    .features-page .toc-cta,
+    #app .ui-button--primary,
+    #app .ui-icon-button--primary,
+    #modal-portal .ui-button--primary,
+    #modal-portal .ui-icon-button--primary,
+    #global-nav-slot .global-nav .global-nav-lang-btn.active
+  ),
+  :is(
+      .landing-page .btn-primary,
+      .landing-page .landing-header .nav-link-editor,
+      .features-page .toc-cta,
+      #app .ui-button--primary,
+      #app .ui-icon-button--primary,
+      #modal-portal .ui-button--primary,
+      #modal-portal .ui-icon-button--primary,
+      #global-nav-slot .global-nav .global-nav-lang-btn.active
+    )
+    svg {
+    text-shadow: none !important;
+    filter: none;
+    border-color: ButtonText !important;
+  }
+
+  :is(
+    .landing-page .btn-primary,
+    .landing-page .landing-header .nav-link-editor,
+    .features-page .toc-cta,
+    #app .ui-button--primary,
+    #app .ui-icon-button--primary,
+    #modal-portal .ui-button--primary,
+    #modal-portal .ui-icon-button--primary
+  ):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .landing-page .btn-primary,
+    .landing-page .landing-header .nav-link-editor,
+    .features-page .toc-cta,
+    #app .ui-button--primary,
+    #app .ui-icon-button--primary,
+    #modal-portal .ui-button--primary,
+    #modal-portal .ui-icon-button--primary
+  ) {
+    transition: none;
+  }
+}

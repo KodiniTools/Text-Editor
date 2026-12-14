@@ -6,17 +6,6 @@
   --kt-layout-width: 1240px;
   --kt-layout-gutter: clamp(12px, 3vw, 24px);
   --kt-layout-section-space: clamp(36px, 6vw, 72px);
-  /* Goldverlauf fuer alle Gold-Schaltflaechen (Landing, Header, Dialoge, Vorschau). */
-  --kt-gold-1: #9c6c26;
-  --kt-gold-2: #7a5218;
-  --kt-gold-3: #4a2f0a;
-  --kt-gold-gradient: linear-gradient(
-    180deg,
-    var(--kt-gold-1),
-    var(--kt-gold-2) 50%,
-    var(--kt-gold-3)
-  );
-  --kt-gold-gradient-hover: linear-gradient(180deg, var(--kt-gold-2), var(--kt-gold-3));
   --kt-landing-bg: #0a1324;
   --kt-landing-light-cyan: rgb(105 215 233 / 16%);
   --kt-landing-light-blue: rgb(72 160 216 / 18%);
@@ -183,24 +172,14 @@
     background: linear-gradient(160deg, var(--ds-surface-1) 55%, var(--kt-layout-glow));
   }
 
-  /* Buttons: 40 px, Radius 10 px, 16 px Schrift. Primaer Goldverlauf,
+  /* Buttons: Radius 10 px, 16 px Schrift. Primaer Hellgold (kodini-buttons-gold.css),
      sekundaer dezenter Flaechenverlauf (Hierarchie bleibt erkennbar). */
   .landing-page .landing-main :is(.btn-primary, .btn-secondary) {
-    min-height: 40px;
+    min-height: 44px;
     padding-block: 0;
     padding-inline: 18px;
     border-radius: 10px;
     font-size: 16px;
-  }
-
-  .landing-page .landing-main .btn-primary {
-    background: var(--kt-gold-gradient);
-    color: #fff;
-    border-color: var(--kt-gold-3);
-  }
-
-  .landing-page .landing-main .btn-primary:hover {
-    background: var(--kt-gold-gradient-hover);
   }
 
   .landing-page .landing-main .btn-secondary {

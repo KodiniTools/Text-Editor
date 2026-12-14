@@ -7,6 +7,7 @@ import './style.css'
 import './styles/kodini-layout.css'
 import './styles/kodini-header.css'
 import './styles/kodini-document.css'
+import './styles/kodini-buttons-gold.css'
 
 createApp(App).use(createPinia()).use(router).mount('#app')
 
