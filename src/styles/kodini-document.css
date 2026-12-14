@@ -81,16 +81,6 @@
     padding: var(--ds-space-3) clamp(8px, 2vw, 20px);
   }
 
-  .kodini-preview-view > header .ui-button--primary:not(:disabled) {
-    background: var(--kt-gold-gradient);
-    border-color: var(--kt-gold-3);
-    color: #fff;
-  }
-
-  .kodini-preview-view > header .ui-button--primary:not(:disabled):hover {
-    background: var(--kt-gold-gradient-hover);
-  }
-
   .kodini-preview-view .kodini-preview-desk {
     background:
       radial-gradient(ellipse at top, var(--kt-layout-glow), transparent 85%), var(--kt-layout-desk);

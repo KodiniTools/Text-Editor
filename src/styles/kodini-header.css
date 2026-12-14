@@ -70,12 +70,7 @@
   box-shadow: none;
 }
 
-/* Doppelte ID mit !important: style.css setzt die Textfarbe aller Partial-Elemente
-   per body > :not(#app) … * { color: var(--ds-text) !important } (Spezifitaet 1,6,2). */
-#global-nav-slot#global-nav-slot .global-nav .global-nav-lang-btn.active {
-  background: var(--kt-gold-gradient) !important;
-  color: #fff !important;
-}
+/* Aktiver Sprachknopf (Hellgold): siehe kodini-buttons-gold.css. */
 
 #global-nav-slot .global-nav :is(a, button):focus-visible {
   outline: 2px solid var(--kt-layout-heading-accent);
@@ -143,15 +138,7 @@
   display: none;
 }
 
-.landing-page .landing-header .nav-link-editor {
-  color: #fff;
-  background: var(--kt-gold-gradient);
-}
-
-.landing-page .landing-header .nav-link-editor:hover {
-  color: #fff;
-  background: var(--kt-gold-gradient-hover);
-}
+/* „Anwendung“-Knopf (Hellgold): siehe kodini-buttons-gold.css. */
 
 @media (max-width: 768px) {
   #global-nav-slot .global-nav .global-nav-links {

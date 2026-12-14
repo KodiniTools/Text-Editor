@@ -112,16 +112,6 @@
   font-weight: 400;
 }
 
-#modal-portal :is(.kodini-tool-menu, .ui-dialog) .ui-button--primary:not(:disabled) {
-  background: var(--kt-gold-gradient);
-  border-color: var(--kt-gold-3);
-  color: #fff;
-}
-
-#modal-portal :is(.kodini-tool-menu, .ui-dialog) .ui-button--primary:not(:disabled):hover {
-  background: var(--kt-gold-gradient-hover);
-}
-
 .kodini-find-panel :is(button, input):focus-visible,
 #modal-portal :is(.kodini-tool-menu, .ui-dialog) :is(button, input, select):focus-visible {
   outline: 2px solid var(--kt-layout-heading-accent);
