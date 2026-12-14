@@ -39,4 +39,14 @@ describe('PrintRoot', () => {
     await nextTick()
     expect(wrapper.find('#print-root').text()).toContain('Vorschau druckt')
   })
+
+  it('Text und Bilder liegen im Inhaltscontainer, der Seitenrand am Druckcontainer', async () => {
+    const store = useEditorStore()
+    store.updateContent('Mit Rand')
+    const wrapper = mount(PrintRoot)
+    await nextTick()
+    const content = wrapper.find('#print-root > .print-content')
+    expect(content.exists()).toBe(true)
+    expect(content.text()).toContain('Mit Rand')
+  })
 })

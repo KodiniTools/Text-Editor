@@ -15,6 +15,7 @@ import { useKeyboardShortcuts } from '@/composables/useKeyboardShortcuts'
 import { useFileDrop } from '@/composables/useFileDrop'
 import { useI18n } from '@/i18n'
 import { pageSizeCss } from '@/utils/pageFormats'
+import { printPageRule } from '@/utils/printLayout'
 import { pageRenderOptions } from '@/utils/pageRenderOptions'
 import { renderPdf } from '@/utils/exportPdf'
 import { writeSaveTarget } from '@/utils/saveFile'
@@ -316,7 +317,7 @@ function syncPageStyle(): void {
     document.head.appendChild(pageStyleEl)
   }
   const size = pageSizeCss(store.settings.pageFormat, store.settings.pageOrientation)
-  pageStyleEl.textContent = `@page { size: ${size}; margin: 18mm; }`
+  pageStyleEl.textContent = printPageRule(size)
 }
 
 function printDocument(): void {

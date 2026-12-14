@@ -283,6 +283,13 @@ body
     left: 0;
     top: 0;
     width: 100%;
+    /* Seitenrand (DEFAULT_MARGIN_MM) als Padding statt @page-Rand, damit der
+       Browser keine Kopf- und Fusszeilen druckt; clone wiederholt ihn auf
+       jeder Seite (siehe utils/printLayout). */
+    box-sizing: border-box;
+    padding: 18mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
     white-space: pre-wrap;
     overflow-wrap: break-word;
     font-family: var(--editor-font);
@@ -295,6 +302,10 @@ body
     /* Auf Papier immer lesbar: eigene Textfarbe oder Schwarz. */
     color: var(--editor-color, #000);
     background: #ffffff;
+  }
+  /* Bezugsrahmen der frei platzierten Bilder: beginnt am Satzspiegel. */
+  #print-root .print-content {
+    position: relative;
   }
 }
 

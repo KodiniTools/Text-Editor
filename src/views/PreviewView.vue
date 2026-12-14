@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useEditorStore } from '@/stores/editor'
 import { useI18n } from '@/i18n'
 import { pageSizeCss } from '@/utils/pageFormats'
+import { printPageRule } from '@/utils/printLayout'
 import { usePageFormatLabel } from '@/composables/usePageFormatLabel'
 import PagePreview from '@/components/PagePreview.vue'
 import PrintRoot from '@/components/PrintRoot.vue'
@@ -52,7 +53,7 @@ function syncPageStyle(): void {
     document.head.appendChild(pageStyleEl)
   }
   const size = pageSizeCss(store.settings.pageFormat, store.settings.pageOrientation)
-  pageStyleEl.textContent = `@page { size: ${size}; margin: 18mm; }`
+  pageStyleEl.textContent = printPageRule(size)
 }
 
 // Beim Tippen im Editor-Tab werden Dokumente/Settings im localStorage

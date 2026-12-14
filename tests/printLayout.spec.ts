@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { printImageStyle, printRootStyle } from '@/utils/printLayout'
+import { printImageStyle, printPageRule, printRootStyle } from '@/utils/printLayout'
 
 /**
  * Der Browser-Druck (#print-root) muss die frei platzierten Bilder an denselben
@@ -27,5 +27,9 @@ describe('printLayout', () => {
 
   it('setzt ohne Bilder keine Mindesthoehe', () => {
     expect(printRootStyle([])).toEqual({})
+  })
+
+  it('setzt den @page-Rand auf 0, damit der Browser keine Kopf- und Fusszeilen druckt', () => {
+    expect(printPageRule('A4 portrait')).toBe('@page { size: A4 portrait; margin: 0; }')
   })
 })
