@@ -24,15 +24,17 @@ const printStyle = computed(() => printRootStyle(printImages.value))
 </script>
 
 <template>
-  <div id="print-root" aria-hidden="true" :style="printStyle">
-    <!-- eslint-disable-next-line vue/no-v-html -- Inhalt ist bereits bereinigt (store.activeHtml) -->
-    <div v-html="printHtml" />
-    <img
-      v-for="img in printImages"
-      :key="img.id"
-      :src="img.src"
-      alt=""
-      :style="printImageStyle(img)"
-    />
+  <div id="print-root" aria-hidden="true">
+    <div class="print-content" :style="printStyle">
+      <!-- eslint-disable-next-line vue/no-v-html -- Inhalt ist bereits bereinigt (store.activeHtml) -->
+      <div v-html="printHtml" />
+      <img
+        v-for="img in printImages"
+        :key="img.id"
+        :src="img.src"
+        alt=""
+        :style="printImageStyle(img)"
+      />
+    </div>
   </div>
 </template>
