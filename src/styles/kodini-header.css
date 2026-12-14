@@ -53,7 +53,7 @@
   }
 }
 
-#global-nav-slot .global-nav :is(.global-nav-theme-toggle, .global-nav-lang-switcher) {
+#global-nav-slot .global-nav .global-nav-theme-toggle {
   background: var(--ds-surface-1);
   border-color: var(--nav-border);
 }
