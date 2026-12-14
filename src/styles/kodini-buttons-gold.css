@@ -228,19 +228,7 @@
   }
 }
 
-/* Aktiver Sprachknopf der globalen Navigation. Doppelte ID + !important, weil
-   style.css allen Partial-Elementen die Textfarbe per !important setzt. */
-#global-nav-slot#global-nav-slot .global-nav .global-nav-lang-btn.active {
-  background-color: var(--btn-gold-2) !important;
-  background-image: var(--btn-gold-bg) !important;
-  color: var(--btn-gold-text) !important;
-  text-shadow: var(--btn-gold-contour);
-  border-color: var(--btn-gold-border) !important;
-}
-
-#global-nav-slot#global-nav-slot .global-nav .global-nav-lang-btn.active:hover {
-  background-image: var(--btn-gold-bg-hover) !important;
-}
+/* Sprachumschalter (.global-nav-lang-*): nur zentral im Home-Partial gestylt (Hellgold). */
 
 /* Windows-Kontrastmodus: Systemfarben, Kontur aus, Rahmen sichtbar. */
 @media (forced-colors: active) {
@@ -251,8 +239,7 @@
     #app .ui-button--primary,
     #app .ui-icon-button--primary,
     #modal-portal .ui-button--primary,
-    #modal-portal .ui-icon-button--primary,
-    #global-nav-slot .global-nav .global-nav-lang-btn.active
+    #modal-portal .ui-icon-button--primary
   ),
   :is(
       .landing-page .btn-primary,
@@ -261,8 +248,7 @@
       #app .ui-button--primary,
       #app .ui-icon-button--primary,
       #modal-portal .ui-button--primary,
-      #modal-portal .ui-icon-button--primary,
-      #global-nav-slot .global-nav .global-nav-lang-btn.active
+      #modal-portal .ui-icon-button--primary
     )
     svg {
     text-shadow: none !important;
