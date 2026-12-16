@@ -142,5 +142,27 @@ function toggleFaq(index: number): void {
         </RouterLink>
       </div>
     </section>
+
+    <!-- Passende KodiniTools (Cross-Links zu den anderen Werkzeugen auf kodinitools.com) -->
+    <section id="tools" class="related-tools" aria-labelledby="related-tools-title">
+      <div class="section-header">
+        <h2 id="related-tools-title" class="section-title">{{ t.landing.relatedTools.title }}</h2>
+        <p class="section-subtitle">{{ t.landing.relatedTools.subtitle }}</p>
+      </div>
+      <ul class="related-tools-grid">
+        <li
+          v-for="tool in t.landing.relatedTools.items"
+          :key="tool.href"
+          class="feature-card related-tool"
+        >
+          <h3 class="feature-title">{{ tool.title }}</h3>
+          <p class="feature-description">{{ tool.description }}</p>
+          <a :href="tool.href" class="related-tool-link" rel="noopener">
+            {{ t.landing.relatedTools.open }}
+            <LandingIcon name="chevron" :size="18" class="related-tool-icon" />
+          </a>
+        </li>
+      </ul>
+    </section>
   </LandingLayout>
 </template>

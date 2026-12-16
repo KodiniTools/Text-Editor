@@ -579,6 +579,61 @@
   line-height: var(--ds-leading);
 }
 
+/* ---------- Passende KodiniTools ---------- */
+.landing-page .related-tools {
+  padding: var(--ds-space-16) var(--ds-gutter);
+  max-width: var(--ds-container);
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.landing-page .related-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--ds-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-page .related-tool {
+  display: flex;
+  flex-direction: column;
+}
+
+.landing-page .related-tool .feature-description {
+  flex: 1;
+  margin-bottom: var(--ds-space-5);
+}
+
+.landing-page .related-tool-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  align-self: flex-start;
+  font-size: var(--ds-text-md);
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-accent);
+  text-decoration: none;
+  transition: color var(--ds-duration) var(--ds-ease);
+}
+
+.landing-page .related-tool-link:hover {
+  text-decoration: underline;
+}
+
+.landing-page .related-tool-link:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+  border-radius: var(--ds-radius-sm);
+}
+
+/* Chevron des FAQ-Icons als Pfeil nach rechts */
+.landing-page .related-tool-icon {
+  transform: rotate(-90deg);
+}
+
 /* ---------- Responsive ---------- */
 @media (min-width: 768px) {
   .landing-page .hero {

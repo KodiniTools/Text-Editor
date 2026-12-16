@@ -113,6 +113,40 @@ describe('LandingView', () => {
     await flushPromises()
     expect(wrapper.find('.header-nav a').text()).toBe('Home')
   })
+
+  it('zeigt die FAQ zu den Textwerkzeugen und den Sicherungshinweis', async () => {
+    const wrapper = await mountAt('/', LandingView)
+    const questions = wrapper.findAll('.faq-question').map((b) => b.text())
+    expect(questions).toContain('Welche Textwerkzeuge sind im Editor integriert?')
+    const answers = wrapper.findAll('.faq-answer p').map((p) => p.text())
+    expect(answers.some((a) => a.includes('Browser-Caches'))).toBe(true)
+  })
+
+  it('verlinkt unter dem CTA die passenden KodiniTools (DE und EN)', async () => {
+    const wrapper = await mountAt('/', LandingView)
+    const section = wrapper.find('section#tools')
+    expect(section.exists()).toBe(true)
+    expect(section.find('.section-title').text()).toBe('Passende KodiniTools für deinen Workflow')
+    const links = section.findAll('a.related-tool-link')
+    expect(links.map((a) => a.attributes('href'))).toEqual([
+      'https://kodinitools.com/pdf-editor/',
+      'https://kodinitools.com/bildkonverter/',
+      'https://kodinitools.com/favicon-tool/',
+    ])
+    expect(links.every((a) => a.text() === 'Tool öffnen')).toBe(true)
+    // Der Block steht nach dem CTA am Seitenende
+    const sections = wrapper.findAll('section').map((s) => s.classes()[0])
+    expect(sections.indexOf('related-tools')).toBeGreaterThan(sections.indexOf('cta-section'))
+
+    setLocale('en')
+    await flushPromises()
+    expect(wrapper.find('section#tools .section-title').text()).toBe(
+      'KodiniTools that fit your workflow',
+    )
+    expect(wrapper.find('section#tools a.related-tool-link').attributes('href')).toBe(
+      'https://kodinitools.com/pdf-editor/?lang=en',
+    )
+  })
 })
 
 describe('BlogView', () => {
