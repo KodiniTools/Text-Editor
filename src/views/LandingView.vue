@@ -2,20 +2,11 @@
 import { computed, ref } from 'vue'
 import { useI18n } from '@/i18n'
 import LandingLayout from '@/components/landing/LandingLayout.vue'
-import LandingIcon, { type LandingIconName } from '@/components/landing/LandingIcon.vue'
+import LandingIcon from '@/components/landing/LandingIcon.vue'
 
 const { t } = useI18n()
 
-// Icons fest je Karte (Reihenfolge = messages.landing.features.cards).
-// Die Icon-Box ist einheitlich akzentfarben (Tokens), siehe .feature-icon in landing.css.
-const FEATURE_ICONS: LandingIconName[] = ['type', 'file', 'tools', 'lock']
-
-const featureCards = computed(() =>
-  t.value.landing.features.cards.map((card, index) => ({
-    ...card,
-    icon: FEATURE_ICONS[index % FEATURE_ICONS.length],
-  })),
-)
+const featureCards = computed(() => t.value.landing.features.cards)
 
 const guideSteps = computed(() => t.value.landing.guide.steps)
 
@@ -75,9 +66,6 @@ function toggleFaq(index: number): void {
       </div>
       <div class="features-grid">
         <div v-for="card in featureCards" :key="card.title" class="feature-card">
-          <div class="feature-icon">
-            <LandingIcon :name="card.icon" :size="28" />
-          </div>
           <h3 class="feature-title">{{ card.title }}</h3>
           <p class="feature-description">{{ card.description }}</p>
         </div>
@@ -92,7 +80,7 @@ function toggleFaq(index: number): void {
       </div>
       <ol class="guide-grid">
         <li v-for="(step, index) in guideSteps" :key="step.title" class="feature-card">
-          <div class="feature-icon step-number">
+          <div class="step-number">
             {{ index + 1 }}
           </div>
           <h3 class="feature-title">{{ step.title }}</h3>
@@ -141,6 +129,28 @@ function toggleFaq(index: number): void {
           {{ t.landing.cta.button }}
         </RouterLink>
       </div>
+    </section>
+
+    <!-- Passende KodiniTools (Cross-Links zu den anderen Werkzeugen auf kodinitools.com) -->
+    <section id="tools" class="related-tools" aria-labelledby="related-tools-title">
+      <div class="section-header">
+        <h2 id="related-tools-title" class="section-title">{{ t.landing.relatedTools.title }}</h2>
+        <p class="section-subtitle">{{ t.landing.relatedTools.subtitle }}</p>
+      </div>
+      <ul class="related-tools-grid">
+        <li
+          v-for="tool in t.landing.relatedTools.items"
+          :key="tool.href"
+          class="feature-card related-tool"
+        >
+          <h3 class="feature-title">{{ tool.title }}</h3>
+          <p class="feature-description">{{ tool.description }}</p>
+          <a :href="tool.href" class="related-tool-link" rel="noopener">
+            {{ t.landing.relatedTools.open }}
+            <LandingIcon name="chevron" :size="18" class="related-tool-icon" />
+          </a>
+        </li>
+      </ul>
     </section>
   </LandingLayout>
 </template>

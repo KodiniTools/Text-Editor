@@ -12,7 +12,6 @@
 /** Abschnitt der Funktions-/Blogseite (Aufbau wie Visualizer-BlogPage). */
 export interface BlogSection {
   id: string
-  icon: string
   nav: string
   title: string
   intro?: string
@@ -464,34 +463,34 @@ export const de = {
       title: 'Schreiben, formatieren und exportieren',
       highlight: 'direkt im Browser',
       subtitle:
-        'Der kostenlose Online-Texteditor ohne Anmeldung: formatieren, Bilder einfügen, als PDF speichern oder drucken – deine Texte bleiben lokal auf deinem Gerät.',
+        'Dein kostenloser Online-Texteditor ohne Anmeldung: formatiere, füge Bilder ein, speichere als PDF oder drucke – deine Texte bleiben lokal auf deinem Gerät.',
       cta: 'Editor öffnen',
       learnMore: 'Mehr erfahren',
       imageAlt: 'Kodini Texteditor: Dokument als TXT, Markdown, HTML oder PDF speichern',
     },
     features: {
       title: 'Alles, was du zum Schreiben brauchst',
-      subtitle: 'Ein schlanker Editor mit den Werkzeugen, die im Alltag wirklich zählen.',
+      subtitle: 'Ein schlanker Editor mit den Werkzeugen, die du im Alltag wirklich brauchst.',
       cards: [
         {
           title: 'Formatieren & Seitenformate',
           description:
-            'Schriftart, Größe, Zeilenabstand, Farbe, Überschriften und Listen – auf einem maßstabsgetreuen Blatt in A3, A4, A5, Letter oder Legal.',
+            'Wähle Schriftart, Größe, Zeilenabstand und Farbe, setze Überschriften und Listen – auf einem maßstabsgetreuen Blatt in A3, A4, A5, Letter oder Legal.',
         },
         {
           title: 'PDF, Druck & Markdown',
           description:
-            'Als PDF, TXT, Markdown oder HTML speichern oder drucken. Die Vorschau zeigt exakt, wie die Datei aussehen wird.',
+            'Speichere als PDF, TXT, Markdown oder HTML oder drucke direkt. Die Vorschau zeigt dir exakt, wie deine Datei aussehen wird.',
         },
         {
           title: 'Über 30 Textwerkzeuge',
           description:
-            'Suchen & Ersetzen mit Regex, Groß- und Kleinschreibung, Zeilen sortieren, Duplikate entfernen, Base64- und URL-Kodierung, Statistik.',
+            'Suche und ersetze mit Regex, wandle Groß- und Kleinschreibung um, sortiere Zeilen, entferne Duplikate, kodiere Base64 und URL und behalte deine Statistik im Blick.',
         },
         {
           title: 'Lokal & privat',
           description:
-            'Keine Anmeldung, kein Upload: Alle Texte bleiben im Browser auf deinem Gerät – auch offline nutzbar.',
+            'Keine Anmeldung, kein Upload: Alle deine Texte bleiben im Browser auf deinem Gerät – du kannst den Editor auch offline nutzen.',
         },
       ],
     },
@@ -523,31 +522,36 @@ export const de = {
     },
     faq: {
       title: 'Häufige Fragen',
-      subtitle: 'Kurze Antworten auf die wichtigsten Fragen zum Texteditor.',
+      subtitle: 'Kurze Antworten auf die wichtigsten Fragen, die du zum Texteditor haben könntest.',
       items: [
         {
           question: 'Ist der Texteditor kostenlos?',
-          answer: 'Ja. Der Kodini Texteditor ist vollständig kostenlos und ohne Anmeldung nutzbar.',
+          answer: 'Ja. Du nutzt den Kodini Texteditor vollständig kostenlos und ohne Anmeldung.',
         },
         {
           question: 'Werden meine Texte hochgeladen?',
           answer:
-            'Nein. Die gesamte Verarbeitung passiert lokal im Browser. Dokumente werden ausschließlich im Speicher deines Browsers abgelegt.',
+            'Nein. Die gesamte Verarbeitung passiert lokal in deinem Browser. Deine Dokumente liegen ausschließlich im Speicher deines Browsers – nichts verlässt dein Gerät.',
         },
         {
           question: 'Kann ich meine Texte als PDF speichern?',
           answer:
-            'Ja. Über „Speichern → Als PDF“ entsteht mit einem Klick eine PDF im gewählten Seitenformat – mit derselben Schrift und demselben Umbruch wie in der Vorschau.',
+            'Ja. Über „Speichern → Als PDF“ erstellst du mit einem Klick eine PDF im gewählten Seitenformat – mit derselben Schrift und demselben Umbruch wie in deiner Vorschau.',
         },
         {
           question: 'Funktioniert der Editor auch offline?',
           answer:
-            'Ja. Nach dem ersten Aufruf werden alle Bestandteile zwischengespeichert. Danach läuft der Editor auch ohne Internetverbindung.',
+            'Ja. Nach dem ersten Aufruf speichert dein Browser alle Bestandteile zwischen. Danach kannst du den Editor auch ohne Internetverbindung nutzen.',
         },
         {
           question: 'Wie sichere ich meine Dokumente?',
           answer:
-            'Über „Speichern → Sicherung exportieren“ lädst du alle Dokumente als .json herunter und stellst sie später wieder her – auch auf einem anderen Gerät.',
+            'Über „Speichern → Sicherung exportieren“ lädst du alle Dokumente als .json herunter und stellst sie später wieder her – auch auf einem anderen Gerät. Da Browserdaten beim Löschen des Browser-Caches verloren gehen können, solltest du wichtige Dokumente regelmäßig so sichern.',
+        },
+        {
+          question: 'Welche Textwerkzeuge sind im Editor integriert?',
+          answer:
+            'Neben der klassischen Textformatierung findest du über 30 Werkzeuge zur Textbearbeitung: Suchen & Ersetzen (auch mit regulären Ausdrücken / Regex), doppelte Zeilen oder Leerzeilen automatisch entfernen, Zeilen alphabetisch oder numerisch sortieren, Groß- und Kleinschreibung umwandeln, Base64- und URL-Kodierung sowie eine Live-Statistik für deine Wörter, Zeichen und Absätze. So bereinigst du Listen, zählst Wörter oder wandelst Text um – ohne ein zweites Tool.',
         },
       ],
     },
@@ -556,9 +560,36 @@ export const de = {
       subtitle: 'Öffne den Editor und leg los – kostenlos, ohne Anmeldung, direkt im Browser.',
       button: 'Editor öffnen',
     },
+    relatedTools: {
+      title: 'Passende KodiniTools für deinen Workflow',
+      subtitle:
+        'Weitere kostenlose Werkzeuge, die direkt im Browser laufen und deinen Texteditor ergänzen.',
+      open: 'Tool öffnen',
+      items: [
+        {
+          title: 'PDF-Editor',
+          description:
+            'Bearbeite deine exportierten PDF-Dokumente weiter, füge Seiten zusammen oder passe bestehende PDFs direkt im Browser an.',
+          href: 'https://kodinitools.com/pdf-editor/',
+        },
+        {
+          title: 'Bildkonverter',
+          description:
+            'Verkleinere Fotos oder wandle sie in WebP oder JPG um, bevor du sie in dein Textdokument einfügst.',
+          href: 'https://kodinitools.com/bildkonverter/',
+        },
+        {
+          title: 'Favicon-Generator',
+          description:
+            'Erstelle passende Icons für dein Webprojekt, wenn du den Editor für HTML- oder Markdown-Entwürfe nutzt.',
+          href: 'https://kodinitools.com/favicon-tool/',
+        },
+      ],
+    },
     blog: {
       title: 'Aus dem Blog',
-      subtitle: 'Anleitungen und Ratgeber zum Kodini Texteditor auf kodinitools.com.',
+      subtitle:
+        'Anleitungen und Ratgeber zum Kodini Texteditor auf kodinitools.com – für dich geschrieben.',
       readMore: 'Artikel lesen',
       minutes: 'Min.',
     },
@@ -600,7 +631,6 @@ export const de = {
       sections: <BlogSection[]>[
         {
           id: 'schreiben',
-          icon: 'write',
           nav: 'Schreiben',
           title: 'Schreiben & Dokumente',
           intro: 'Mehrere Dokumente gleichzeitig bearbeiten, ohne etwas zu verlieren.',
@@ -616,7 +646,6 @@ export const de = {
         },
         {
           id: 'formatieren',
-          icon: 'format',
           nav: 'Formatieren',
           title: 'Formatieren',
           intro:
@@ -644,7 +673,6 @@ export const de = {
         },
         {
           id: 'seiten',
-          icon: 'page',
           nav: 'Seiten & Vorschau',
           title: 'Seitenformate & Vorschau',
           intro:
@@ -662,7 +690,6 @@ export const de = {
         },
         {
           id: 'bilder',
-          icon: 'image',
           nav: 'Bilder',
           title: 'Bilder',
           items: [
@@ -675,7 +702,6 @@ export const de = {
         },
         {
           id: 'export',
-          icon: 'export',
           nav: 'Export & Druck',
           title: 'Export & Druck',
           intro: 'Mit einem Klick als Datei speichern oder im gewählten Seitenformat drucken.',
@@ -692,7 +718,6 @@ export const de = {
         },
         {
           id: 'markdown',
-          icon: 'markdown',
           nav: 'Markdown',
           title: 'Markdown-Live-Vorschau',
           items: [
@@ -705,7 +730,6 @@ export const de = {
         },
         {
           id: 'werkzeuge',
-          icon: 'tools',
           nav: 'Textwerkzeuge',
           title: 'Über 30 Textwerkzeuge',
           intro: 'Jedes Werkzeug wirkt auf die Auswahl oder den ganzen Text.',
@@ -751,7 +775,6 @@ export const de = {
         },
         {
           id: 'tastenkuerzel',
-          icon: 'keyboard',
           nav: 'Tastenkürzel',
           title: 'Tastenkürzel',
           intro:
@@ -775,7 +798,6 @@ export const de = {
         },
         {
           id: 'privat',
-          icon: 'lock',
           nav: 'Lokal & privat',
           title: 'Lokal, privat & offline',
           items: [
@@ -1336,7 +1358,12 @@ export const en: Messages = {
         {
           question: 'How do I back up my documents?',
           answer:
-            '“Save → Export backup” downloads all documents as .json, which you can restore later – even on another device.',
+            '“Save → Export backup” downloads all documents as .json, which you can restore later – even on another device. Browser data can be lost when the browser cache is cleared, so back up important documents this way regularly.',
+        },
+        {
+          question: 'Which text tools are built into the editor?',
+          answer:
+            'Besides classic text formatting you get over 30 text-processing tools: find & replace (including regular expressions / regex), automatic removal of duplicate or empty lines, alphabetical or numeric sorting, upper/lower case conversion, Base64 and URL encoding, plus live statistics for words, characters and paragraphs. Clean up lists, count words or convert text – without a second tool.',
         },
       ],
     },
@@ -1344,6 +1371,31 @@ export const en: Messages = {
       title: 'Ready to write?',
       subtitle: 'Open the editor and get started – free, no sign-up, right in your browser.',
       button: 'Open editor',
+    },
+    relatedTools: {
+      title: 'KodiniTools that fit your workflow',
+      subtitle: 'More free tools that run right in your browser and complement the text editor.',
+      open: 'Open tool',
+      items: [
+        {
+          title: 'PDF Editor',
+          description:
+            'Keep working on your exported PDFs, merge pages or adjust existing PDF files right in your browser.',
+          href: 'https://kodinitools.com/pdf-editor/?lang=en',
+        },
+        {
+          title: 'Image Converter',
+          description:
+            'Shrink photos or convert them to WebP or JPG before you insert them into your document.',
+          href: 'https://kodinitools.com/bildkonverter/?lang=en',
+        },
+        {
+          title: 'Favicon Generator',
+          description:
+            'Create matching icons for your web project when you use the editor for HTML or Markdown drafts.',
+          href: 'https://kodinitools.com/favicon-tool/?lang=en',
+        },
+      ],
     },
     blog: {
       title: 'From the Blog',
@@ -1385,7 +1437,6 @@ export const en: Messages = {
       sections: [
         {
           id: 'schreiben',
-          icon: 'write',
           nav: 'Writing',
           title: 'Writing & documents',
           intro: 'Work on several documents at once without losing anything.',
@@ -1401,7 +1452,6 @@ export const en: Messages = {
         },
         {
           id: 'formatieren',
-          icon: 'format',
           nav: 'Formatting',
           title: 'Formatting',
           intro: 'The format bar sits right below the toolbar – every change can be undone.',
@@ -1428,7 +1478,6 @@ export const en: Messages = {
         },
         {
           id: 'seiten',
-          icon: 'page',
           nav: 'Pages & preview',
           title: 'Page sizes & preview',
           intro:
@@ -1446,7 +1495,6 @@ export const en: Messages = {
         },
         {
           id: 'bilder',
-          icon: 'image',
           nav: 'Images',
           title: 'Images',
           items: [
@@ -1459,7 +1507,6 @@ export const en: Messages = {
         },
         {
           id: 'export',
-          icon: 'export',
           nav: 'Export & print',
           title: 'Export & print',
           intro: 'Save as a file with one click or print in the chosen page size.',
@@ -1476,7 +1523,6 @@ export const en: Messages = {
         },
         {
           id: 'markdown',
-          icon: 'markdown',
           nav: 'Markdown',
           title: 'Markdown live preview',
           items: [
@@ -1489,7 +1535,6 @@ export const en: Messages = {
         },
         {
           id: 'werkzeuge',
-          icon: 'tools',
           nav: 'Text tools',
           title: '30+ text tools',
           intro: 'Every tool works on the selection or the whole text.',
@@ -1538,7 +1583,6 @@ export const en: Messages = {
         },
         {
           id: 'tastenkuerzel',
-          icon: 'keyboard',
           nav: 'Shortcuts',
           title: 'Keyboard shortcuts',
           intro: 'On macOS “Ctrl” means “Cmd”. The editor shows all shortcuts via Ctrl + /.',
@@ -1561,7 +1605,6 @@ export const en: Messages = {
         },
         {
           id: 'privat',
-          icon: 'lock',
           nav: 'Local & private',
           title: 'Local, private & offline',
           items: [

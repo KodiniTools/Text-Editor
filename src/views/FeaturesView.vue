@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '@/i18n'
 import LandingLayout from '@/components/landing/LandingLayout.vue'
-import LandingIcon, { type LandingIconName } from '@/components/landing/LandingIcon.vue'
+import LandingIcon from '@/components/landing/LandingIcon.vue'
 import '@/styles/features.css'
 
 /**
@@ -17,14 +17,7 @@ const SCROLL_OFFSET = 90
 
 const page = computed(() => t.value.landing.featuresPage)
 
-const tocEntries = computed(() =>
-  page.value.sections.map((s) => ({ id: s.id, nav: s.nav, icon: s.icon as LandingIconName })),
-)
-
-/** Icon je Uebersichtskarte = Icon des verlinkten Abschnitts. */
-function sectionIcon(id: string): LandingIconName {
-  return (page.value.sections.find((s) => s.id === id)?.icon ?? 'file') as LandingIconName
-}
+const tocEntries = computed(() => page.value.sections.map((s) => ({ id: s.id, nav: s.nav })))
 
 const activeSection = ref('')
 
@@ -83,9 +76,6 @@ onBeforeUnmount(() => window.removeEventListener('scroll', handleScroll))
             class="overview-card"
             @click.prevent="scrollToSection(card.id)"
           >
-            <span class="overview-icon"
-              ><LandingIcon :name="sectionIcon(card.id)" :size="28"
-            /></span>
             <span class="overview-card-content">
               <span class="overview-card-title">{{ card.title }}</span>
               <span class="overview-card-desc">{{ card.desc }}</span>
@@ -109,7 +99,6 @@ onBeforeUnmount(() => window.removeEventListener('scroll', handleScroll))
                   :class="{ active: activeSection === entry.id }"
                   @click.prevent="scrollToSection(entry.id)"
                 >
-                  <span class="toc-icon"><LandingIcon :name="entry.icon" :size="14" /></span>
                   {{ entry.nav }}
                 </a>
               </nav>
@@ -133,9 +122,6 @@ onBeforeUnmount(() => window.removeEventListener('scroll', handleScroll))
               :class="{ 'unique-section': section.variant === 'unique' }"
             >
               <div class="article-section-header">
-                <div class="article-section-icon">
-                  <LandingIcon :name="section.icon as LandingIconName" :size="22" />
-                </div>
                 <h2 class="article-section-title">{{ section.title }}</h2>
               </div>
               <p v-if="section.intro" class="article-section-intro">{{ section.intro }}</p>
