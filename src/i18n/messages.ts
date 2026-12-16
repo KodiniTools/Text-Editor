@@ -12,7 +12,6 @@
 /** Abschnitt der Funktions-/Blogseite (Aufbau wie Visualizer-BlogPage). */
 export interface BlogSection {
   id: string
-  icon: string
   nav: string
   title: string
   intro?: string
@@ -632,7 +631,6 @@ export const de = {
       sections: <BlogSection[]>[
         {
           id: 'schreiben',
-          icon: 'write',
           nav: 'Schreiben',
           title: 'Schreiben & Dokumente',
           intro: 'Mehrere Dokumente gleichzeitig bearbeiten, ohne etwas zu verlieren.',
@@ -648,7 +646,6 @@ export const de = {
         },
         {
           id: 'formatieren',
-          icon: 'format',
           nav: 'Formatieren',
           title: 'Formatieren',
           intro:
@@ -676,7 +673,6 @@ export const de = {
         },
         {
           id: 'seiten',
-          icon: 'page',
           nav: 'Seiten & Vorschau',
           title: 'Seitenformate & Vorschau',
           intro:
@@ -694,7 +690,6 @@ export const de = {
         },
         {
           id: 'bilder',
-          icon: 'image',
           nav: 'Bilder',
           title: 'Bilder',
           items: [
@@ -707,7 +702,6 @@ export const de = {
         },
         {
           id: 'export',
-          icon: 'export',
           nav: 'Export & Druck',
           title: 'Export & Druck',
           intro: 'Mit einem Klick als Datei speichern oder im gewählten Seitenformat drucken.',
@@ -724,7 +718,6 @@ export const de = {
         },
         {
           id: 'markdown',
-          icon: 'markdown',
           nav: 'Markdown',
           title: 'Markdown-Live-Vorschau',
           items: [
@@ -737,7 +730,6 @@ export const de = {
         },
         {
           id: 'werkzeuge',
-          icon: 'tools',
           nav: 'Textwerkzeuge',
           title: 'Über 30 Textwerkzeuge',
           intro: 'Jedes Werkzeug wirkt auf die Auswahl oder den ganzen Text.',
@@ -783,7 +775,6 @@ export const de = {
         },
         {
           id: 'tastenkuerzel',
-          icon: 'keyboard',
           nav: 'Tastenkürzel',
           title: 'Tastenkürzel',
           intro:
@@ -807,7 +798,6 @@ export const de = {
         },
         {
           id: 'privat',
-          icon: 'lock',
           nav: 'Lokal & privat',
           title: 'Lokal, privat & offline',
           items: [
@@ -1447,7 +1437,6 @@ export const en: Messages = {
       sections: [
         {
           id: 'schreiben',
-          icon: 'write',
           nav: 'Writing',
           title: 'Writing & documents',
           intro: 'Work on several documents at once without losing anything.',
@@ -1463,7 +1452,6 @@ export const en: Messages = {
         },
         {
           id: 'formatieren',
-          icon: 'format',
           nav: 'Formatting',
           title: 'Formatting',
           intro: 'The format bar sits right below the toolbar – every change can be undone.',
@@ -1490,7 +1478,6 @@ export const en: Messages = {
         },
         {
           id: 'seiten',
-          icon: 'page',
           nav: 'Pages & preview',
           title: 'Page sizes & preview',
           intro:
@@ -1508,7 +1495,6 @@ export const en: Messages = {
         },
         {
           id: 'bilder',
-          icon: 'image',
           nav: 'Images',
           title: 'Images',
           items: [
@@ -1521,7 +1507,6 @@ export const en: Messages = {
         },
         {
           id: 'export',
-          icon: 'export',
           nav: 'Export & print',
           title: 'Export & print',
           intro: 'Save as a file with one click or print in the chosen page size.',
@@ -1538,7 +1523,6 @@ export const en: Messages = {
         },
         {
           id: 'markdown',
-          icon: 'markdown',
           nav: 'Markdown',
           title: 'Markdown live preview',
           items: [
@@ -1551,7 +1535,6 @@ export const en: Messages = {
         },
         {
           id: 'werkzeuge',
-          icon: 'tools',
           nav: 'Text tools',
           title: '30+ text tools',
           intro: 'Every tool works on the selection or the whole text.',
@@ -1600,7 +1583,6 @@ export const en: Messages = {
         },
         {
           id: 'tastenkuerzel',
-          icon: 'keyboard',
           nav: 'Shortcuts',
           title: 'Keyboard shortcuts',
           intro: 'On macOS “Ctrl” means “Cmd”. The editor shows all shortcuts via Ctrl + /.',
@@ -1623,7 +1605,6 @@ export const en: Messages = {
         },
         {
           id: 'privat',
-          icon: 'lock',
           nav: 'Local & private',
           title: 'Local, private & offline',
           items: [

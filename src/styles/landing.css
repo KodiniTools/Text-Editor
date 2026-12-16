@@ -285,7 +285,7 @@
   border-color: var(--ds-border-strong);
 }
 
-.landing-page .feature-icon {
+.landing-page .step-number {
   width: 56px;
   height: 56px;
   border-radius: var(--ds-radius-md);
@@ -295,9 +295,6 @@
   margin-bottom: var(--ds-space-6);
   background: var(--ds-accent-soft);
   color: var(--ds-accent);
-}
-
-.landing-page .step-number {
   font-size: var(--ds-text-2xl);
   font-weight: var(--ds-weight-bold);
 }
