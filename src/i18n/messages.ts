@@ -430,9 +430,9 @@ export const de = {
   landing: {
     meta: {
       start: {
-        title: 'Kodini Texteditor – kostenloser Online-Texteditor ohne Anmeldung',
+        title: 'Online-Texteditor – Text bearbeiten ohne Anmeldung | Kodini',
         description:
-          'Kostenloser Online-Texteditor: schreiben, formatieren, Bilder einfügen, als PDF speichern oder drucken – im Browser, ohne Anmeldung. Texte bleiben lokal.',
+          'Text bearbeiten online: kostenloser Texteditor für A4, PDF und TXT. Schreiben, formatieren, Bilder einfügen, drucken – ohne Anmeldung, Texte bleiben lokal.',
       },
       app: {
         title: 'Editor – Kodini Texteditor',
@@ -460,7 +460,7 @@ export const de = {
       blog: 'Blog',
     },
     hero: {
-      title: 'Schreiben, formatieren und exportieren',
+      title: 'Online-Texteditor zum Schreiben, Formatieren und Exportieren',
       highlight: 'direkt im Browser',
       subtitle:
         'Dein kostenloser Online-Texteditor ohne Anmeldung: formatiere, füge Bilder ein, speichere als PDF oder drucke – deine Texte bleiben lokal auf deinem Gerät.',
@@ -1243,9 +1243,9 @@ export const en: Messages = {
   landing: {
     meta: {
       start: {
-        title: 'Kodini Text Editor – free online text editor, no sign-up',
+        title: 'Online Text Editor – free, no sign-up | Kodini',
         description:
-          'Free online text editor: write, format, insert images, save as PDF or print – in your browser, no sign-up. Your texts stay local.',
+          'Edit text online: free text editor for A4, PDF and TXT. Write, format, insert images, print – no sign-up, your texts stay local.',
       },
       app: {
         title: 'Editor – Kodini Text Editor',
@@ -1272,7 +1272,7 @@ export const en: Messages = {
       blog: 'Blog',
     },
     hero: {
-      title: 'Write, format and export',
+      title: 'Online text editor to write, format and export',
       highlight: 'right in your browser',
       subtitle:
         'The free online text editor without sign-up: format, insert images, save as PDF or print – your texts stay local on your device.',
