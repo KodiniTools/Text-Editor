@@ -18,8 +18,10 @@ function onAction(toast: Toast): void {
 </script>
 
 <template>
+  <!-- bottom-[5.5rem]: haelt den Platz des Chat-Knopfs "Kodini fragen" frei (Widget der
+       Website, unten rechts, bis 76px hoch) -- sonst verdeckt er Text und Knoepfe. -->
   <div
-    class="pointer-events-none fixed bottom-4 right-4 z-toast flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2"
+    class="pointer-events-none fixed bottom-[5.5rem] right-4 z-toast flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2"
     aria-live="polite"
     aria-atomic="false"
   >

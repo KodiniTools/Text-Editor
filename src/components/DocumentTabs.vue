@@ -25,7 +25,18 @@ const editInput = ref<HTMLInputElement | null>(null)
 function startEdit(id: string, name: string): void {
   editingId.value = id
   editValue.value = name
-  nextTick(() => editInput.value?.select())
+  nextTick(() => {
+    editInput.value?.focus()
+    editInput.value?.select()
+  })
+}
+
+/**
+ * Funktions-Ref statt `ref="editInput"`: innerhalb von `v-for` liefert Vue sonst
+ * ein Array, und das Feld bekaeme nach dem Doppelklick keinen Fokus.
+ */
+function setEditInput(el: unknown): void {
+  editInput.value = el instanceof HTMLInputElement ? el : null
 }
 
 function commitEdit(): void {
@@ -53,7 +64,7 @@ function commitEdit(): void {
     >
       <input
         v-if="editingId === doc.id"
-        ref="editInput"
+        :ref="setEditInput"
         v-model="editValue"
         class="w-28 rounded-sm border border-accent bg-surface-1 px-1 text-sm text-ink outline-none focus-visible:shadow-focus"
         :placeholder="t.tabs.renamePlaceholder"

@@ -22,6 +22,7 @@ import { writeSaveTarget } from '@/utils/saveFile'
 import { useSaveDialog } from '@/composables/useSaveDialog'
 import { isBackupFile, isHtmlFile, isImageFile, isTextFile, readFileAsText } from '@/utils/files'
 import { isPdfFile } from '@/utils/pdfText'
+import { openInNewTab } from '@/utils/openInNewTab'
 import { useOpenPdf } from '@/composables/useOpenPdf'
 import { htmlFileToSource, textFileContent } from '@/utils/richText'
 import {
@@ -296,9 +297,11 @@ function openPreview(): void {
   // Marker im Hash: die Vorschau erkennt daran, dass sie vom Editor geoeffnet
   // wurde, und schliesst sich beim "Zum Editor" (statt einen frischen Editor
   // ohne Undo-Historie zu laden).
-  const win = window.open(`${import.meta.env.BASE_URL}preview#from=editor`, '_blank', 'noopener')
-  if (win === null) showToast(t.value.toast.previewBlocked, { type: 'error' })
-  else showToast(t.value.toast.previewOpened, { key: 'preview' })
+  if (openInNewTab(`${import.meta.env.BASE_URL}preview#from=editor`)) {
+    showToast(t.value.toast.previewOpened, { key: 'preview' })
+  } else {
+    showToast(t.value.toast.previewBlocked, { type: 'error' })
+  }
 }
 
 /* ---------- Drucken / Als PDF ---------- */
